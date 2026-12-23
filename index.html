@@ -374,15 +374,22 @@ body{padding-bottom:calc(150px + var(--safe-b))}
     <p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Курс: 1 ₽ = 1 ₽ на балансе. Деньги зачисляются только после оплаты переводом или через менеджера — просто так баланс не пополняется.</p>
     <label class="field" for="topupAmount">Сумма, ₽</label>
     <input type="text" id="topupAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
-    <label class="field" for="topupMethod">Способ оплаты</label>
+    <label class="field" for="topupMethod">Способ оплаты и связь</label>
     <select id="topupMethod">
-      <option value="Перевод">Перевод (СБП / по номеру)</option>
-      <option value="Менеджер">Через менеджера</option>
+      <option value="Перевод">Перевод по номеру +7 996 659-74-35</option>
+      <option value="СБП">СБП по номеру +7 996 659-74-35</option>
+      <option value="ВКонтакте">Через менеджера — ВКонтакте</option>
+      <option value="MAX">Через менеджера — MAX</option>
+      <option value="Telegram">Через менеджера — Telegram</option>
     </select>
+    <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Телефон для перевода и связи: <b style="color:var(--gold)">+7 996 659-74-35</b>. ВКонтакте и MAX — найди менеджера по этому номеру.</p>
     <button class="btn" id="topupPayBtn" type="button" style="width:100%;margin-top:8px">Оформить пополнение</button>
     <div class="topup-req hidden" id="topupReq"></div>
     <button class="btn ghost hidden" id="topupCopy" type="button" style="width:100%;margin-top:8px">Скопировать заявку</button>
-    <a class="btn ghost hidden" id="topupTg" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:8px;text-align:center">Написать менеджеру</a>
+    <a class="btn hidden" id="topupPhone" href="tel:+79966597435" style="width:100%;margin-top:8px;text-align:center">Позвонить: +7 996 659-74-35</a>
+    <a class="btn ghost hidden" id="topupTg" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:8px;text-align:center">Написать в Telegram</a>
+    <a class="btn ghost hidden" id="topupVk" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:8px;text-align:center">Написать во ВКонтакте</a>
+    <a class="btn ghost hidden" id="topupMax" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:8px;text-align:center">Написать в MAX</a>
     <label class="field" for="promoCode">Промокод</label>
     <input type="text" id="promoCode" placeholder="Введи промокод" autocomplete="off">
     <button class="btn ghost" id="promoBtn" type="button" style="width:100%;margin-top:8px">Активировать промокод</button>
@@ -523,11 +530,14 @@ body{padding-bottom:calc(150px + var(--safe-b))}
       <div class="done">
         <div class="ic">✓</div>
         <h4>Осталось отправить менеджеру</h4>
-        <p>Скопируй текст заказа и отправь в Telegram — менеджер подтвердит оплату и зачислит золото.</p>
+        <p>Скопируй текст заказа и отправь менеджеру в Telegram, ВКонтакте, MAX или по телефону <b>+7 996 659-74-35</b> — он подтвердит оплату и зачислит золото.</p>
       </div>
       <div class="order-box" id="orderText"></div>
       <button class="btn" id="copyOrder" type="button" style="width:100%">Скопировать заказ</button>
-      <a id="tgLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;font-size:13px">Открыть Telegram менеджера</a>
+      <a class="btn ghost" href="tel:+79966597435" style="width:100%;margin-top:8px;text-align:center;display:block">Позвонить: +7 996 659-74-35</a>
+      <a id="tgLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:10px;font-size:13px">Открыть Telegram менеджера</a>
+      <a id="vkLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:8px;font-size:13px">Написать во ВКонтакте</a>
+      <a id="maxLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:8px;font-size:13px">Написать в MAX</a>
       <button class="btn ghost" id="newOrder" type="button" style="width:100%;margin-top:10px">Новая заявка</button>
     </div>
   </div>
@@ -545,13 +555,17 @@ var PACKS = [
   { id: 'g5000', gold: 5000, price: 3790, bonus: 900, badge: 'Максимум', goldBadge: true }
 ];
 var MANAGER_TELEGRAM = '';
-var PAY_PHONE = '+7 (000) 000-00-00';
-var PAY_SBP = 'ссылка/QR не указана';
-var PAY_NAME = 'Имя получателя';
+var MANAGER_VK = '';
+var MANAGER_MAX = '';
+var MANAGER_PHONE = '+7 996 659-74-35';
+var MANAGER_PHONE_TEL = '+79966597435';
+var PAY_PHONE = MANAGER_PHONE;
+var PAY_SBP = 'по номеру ' + MANAGER_PHONE;
+var PAY_NAME = 'уточни у менеджера (телефон ' + MANAGER_PHONE + ')';
 var PAY_TEXT = {
-  'СБП': 'Оплата через СБП: после оформления менеджер пришлёт ссылку или QR.',
-  'Перевод': 'Перевод по номеру телефона: нажми «Скопировать заказ» и отправь менеджеру, он даст реквизиты.',
-  'Другое': 'Другой способ: согласуй с менеджером в Telegram.'
+  'СБП': 'СБП по номеру ' + MANAGER_PHONE + ': переведи сумму, затем отправь заявку менеджеру в Telegram, ВК, MAX или по этому же номеру.',
+  'Перевод': 'Перевод по номеру телефона ' + MANAGER_PHONE + ': переведи сумму, затем отправь заявку менеджеру в Telegram, ВК, MAX или по номеру.',
+  'Другое': 'Другой способ: согласуй с менеджером в Telegram, ВКонтакте, MAX или по телефону ' + MANAGER_PHONE + '.'
 };
 
 var cart = {};
@@ -722,6 +736,10 @@ document.getElementById('submitOrder').addEventListener('click', function () {
   } else {
     tg.style.display = 'none';
   }
+  var vk = document.getElementById('vkLink');
+  if (vk && MANAGER_VK) { vk.href = MANAGER_VK; vk.style.display = 'block'; } else if (vk) { vk.style.display = 'none'; }
+  var mx = document.getElementById('maxLink');
+  if (mx && MANAGER_MAX) { mx.href = MANAGER_MAX; mx.style.display = 'block'; } else if (mx) { mx.style.display = 'none'; }
 });
 
 document.getElementById('copyOrder').addEventListener('click', function () {
@@ -1363,12 +1381,77 @@ document.getElementById('gwCreate').addEventListener('click', function () {
 });
 
 var AUTH_PROVIDERS = { vk: 'ВКонтакте', google: 'Google' };
+var OAUTH = {
+  vkClientId: '',
+  googleClientId: '',
+  redirectUri: location.origin + location.pathname.replace(/index\.html$/, '')
+};
+function oauthStart(provider) {
+  var url;
+  if (provider === 'vk') {
+    url = 'https://oauth.vk.com/authorize?client_id=' + encodeURIComponent(OAUTH.vkClientId) +
+      '&redirect_uri=' + encodeURIComponent(OAUTH.redirectUri) +
+      '&display=page&scope=email&response_type=token&state=gold2_vk&v=5.199';
+  } else {
+    url = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(OAUTH.googleClientId) +
+      '&redirect_uri=' + encodeURIComponent(OAUTH.redirectUri) +
+      '&response_type=token&scope=' + encodeURIComponent('openid email profile') +
+      '&include_granted_scopes=true&state=gold2_google&prompt=select_account';
+  }
+  location.href = url;
+}
+function vkUsersGet(token, cb) {
+  var cbName = 'vkAuthCb' + Date.now();
+  var s = document.createElement('script');
+  window[cbName] = function (data) {
+    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+    cb(data && data.response && data.response[0] ? data.response[0] : null);
+  };
+  s.onerror = function () { cb(null); };
+  s.src = 'https://api.vk.com/method/users.get?access_token=' + encodeURIComponent(token) +
+    '&v=5.199&fields=photo_100&callback=' + cbName;
+  document.body.appendChild(s);
+}
+function setRealAuth(provider, name, email) {
+  profile.nickname = String(name || (provider === 'vk' ? 'Игрок ВК' : 'Игрок Google')).slice(0, 24);
+  profile.auth = { provider: provider, name: profile.nickname, real: true, email: email || '' };
+  addHist('Вход через ' + (AUTH_PROVIDERS[provider] || provider) + ' (подтверждён)');
+  saveProfile(); renderProfile(); renderAuth();
+  toast('Вы вошли через ' + (AUTH_PROVIDERS[provider] || provider));
+}
+function handleOAuthReturn() {
+  var h = location.hash || '';
+  if (h.indexOf('access_token=') < 0 && h.indexOf('error=') < 0) return;
+  var p = {};
+  h.slice(1).split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { p[kv.slice(0, i)] = kv.slice(i + 1); } }
+  });
+  var state = p.state || '';
+  var token = p.access_token || '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (p.error) { toast('Вход отменён или отклонён провайдером'); return; }
+  if (!token) return;
+  if (state === 'gold2_vk') {
+    vkUsersGet(token, function (u) {
+      if (u) setRealAuth('vk', ((u.first_name || '') + ' ' + (u.last_name || '')).trim());
+      else toast('ВК не вернул профиль — попробуй ещё раз');
+    });
+  } else if (state === 'gold2_google') {
+    fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } })
+      .then(function (r) { return r.json(); })
+      .then(function (u) { if (u && (u.name || u.email)) setRealAuth('google', u.name || u.email, u.email || ''); else toast('Google не вернул профиль'); })
+      .catch(function () { toast('Не удалось получить профиль Google'); });
+  }
+}
 function renderAuth() {
   var box = document.getElementById('authBox');
   if (!box) return;
   if (profile.auth && profile.auth.provider) {
-    box.innerHTML = '<div class="auth-status"><span>Вы вошли через <b>' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + '</b></span><button type="button" class="auth-logout" id="authLogout">Выйти</button></div>' +
-      '<p style="color:var(--muted);font-size:11px;margin:8px 0 0">Локальный вход на этом устройстве. Настоящая авторизация ВК/Google подключается после настройки OAuth-приложения и сервера.</p>';
+    var real = profile.auth.real === true;
+    box.innerHTML = '<div class="auth-status"><span>Вы вошли через <b>' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + '</b>' + (real ? ' · подтверждено' : ' · локально') + '</span><button type="button" class="auth-logout" id="authLogout">Выйти</button></div>' +
+      '<p style="color:var(--muted);font-size:11px;margin:8px 0 0">' + (real ? 'Вход выполнен на официальной странице провайдера — пароль сайт не видит.' : 'Локальный вход (демо) на этом устройстве. Настоящий вход через ВК/Google подключается после регистрации OAuth-приложения и указания его ID.') + '</p>';
     document.getElementById('authLogout').addEventListener('click', function () {
       profile.auth = null;
       addHist('Выход из профиля');
@@ -1377,24 +1460,49 @@ function renderAuth() {
     });
     return;
   }
-  box.innerHTML = '<p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Войди через ВК или Google, чтобы сохранить ник в профиле. Сейчас это локальный вход (демо) — данные хранятся в этом браузере.</p>' +
+  var vkOn = !!OAUTH.vkClientId;
+  var gOn = !!OAUTH.googleClientId;
+  var note = (vkOn || gOn)
+    ? 'Вход идёт на официальной странице ВК/Google: пароль вводится только там, сайт его не видит. Настоящий вход защищён от передачи пароля третьим лицам.'
+    : 'Сейчас это локальный вход (демо), данные хранятся в этом браузере. Настоящий вход через ВК или Google требует зарегистрировать приложение (VK ID / Google OAuth), указать его ID и добавить адрес сайта как redirect URI — без этого провайдер не пустит сайт. Пароль от ВК/Google нигде на сайте не запрашивается: настоящая авторизация всегда проходит только на официальной странице провайдера.';
+  box.innerHTML = '<p style="color:var(--muted);font-size:12px;margin:4px 0 8px">' + note + '</p>' +
     '<label class="field" for="authNick">Имя или ник для профиля</label>' +
     '<input type="text" id="authNick" placeholder="Например, Кирилл" autocomplete="off" maxlength="24">' +
     '<div class="auth-row">' +
-      '<button type="button" class="auth-btn auth-vk" id="loginVk">Войти через ВКонтакте</button>' +
-      '<button type="button" class="auth-btn auth-google" id="loginGoogle">Войти через Google</button>' +
-    '</div>';
+      '<button type="button" class="auth-btn auth-vk" id="loginVk">Войти через ВКонтакте' + (vkOn ? '' : ' (демо)') + '</button>' +
+      '<button type="button" class="auth-btn auth-google" id="loginGoogle">Войти через Google' + (gOn ? '' : ' (демо)') + '</button>' +
+    '</div>' +
+    '<div class="auth-row" id="authRealRow"></div>';
   function doLogin(provider) {
     var input = document.getElementById('authNick');
     var name = (input && input.value.trim()) || (provider === 'vk' ? 'Игрок ВК' : 'Игрок Google');
     profile.nickname = name.slice(0, 24);
-    profile.auth = { provider: provider, name: profile.nickname };
+    profile.auth = { provider: provider, name: profile.nickname, real: false };
     addHist('Вход через ' + (AUTH_PROVIDERS[provider] || provider) + ' (' + profile.nickname + ')');
     saveProfile(); renderProfile(); renderAuth();
     toast('Вы вошли через ' + (AUTH_PROVIDERS[provider] || provider) + ' (демо)');
   }
-  document.getElementById('loginVk').addEventListener('click', function () { doLogin('vk'); });
-  document.getElementById('loginGoogle').addEventListener('click', function () { doLogin('google'); });
+  var realRow = document.getElementById('authRealRow');
+  if (vkOn) {
+    var vkReal = document.createElement('button');
+    vkReal.type = 'button'; vkReal.className = 'auth-btn auth-vk';
+    vkReal.textContent = 'Настоящий вход через ВКонтакте';
+    vkReal.addEventListener('click', function () { oauthStart('vk'); });
+    realRow.appendChild(vkReal);
+  }
+  if (gOn) {
+    var gReal = document.createElement('button');
+    gReal.type = 'button'; gReal.className = 'auth-btn auth-google';
+    gReal.textContent = 'Настоящий вход через Google';
+    gReal.addEventListener('click', function () { oauthStart('google'); });
+    realRow.appendChild(gReal);
+  }
+  document.getElementById('loginVk').addEventListener('click', function () {
+    if (OAUTH.vkClientId) { oauthStart('vk'); } else { doLogin('vk'); }
+  });
+  document.getElementById('loginGoogle').addEventListener('click', function () {
+    if (OAUTH.googleClientId) { oauthStart('google'); } else { doLogin('google'); }
+  });
 }
 function renderProfile() {
   var av = document.getElementById('profAvatar');
@@ -1403,7 +1511,7 @@ function renderProfile() {
   av.textContent = (profile.nickname || 'И').charAt(0).toUpperCase();
   document.getElementById('profName').textContent = profile.nickname || 'Игрок';
   var sub = document.getElementById('profSub');
-  if (sub) sub.textContent = profile.auth ? ('Вход через ' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + ' · данные в этом браузере') : 'Демо-профиль · данные только в этом браузере';
+  if (sub) sub.textContent = profile.auth ? ('Вход через ' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + (profile.auth.real ? ' · подтверждён' : ' · локально')) : 'Демо-профиль · данные только в этом браузере';
   document.getElementById('stBalance').textContent = fmt(profile.balance);
   document.getElementById('stWithdrawn').textContent = fmt(profile.withdrawn);
   document.getElementById('stUpgrade').textContent = fmt(profile.upgradeProfit);
@@ -1449,21 +1557,31 @@ document.getElementById('wdBtn').addEventListener('click', function () {
   toast('Выведено ' + fmt(v) + ' (демо)');
 });
 var PROMO = { SHOPSS: 1000 };
+function showLink(el, href) {
+  if (!el) return;
+  if (href) { el.href = href; el.classList.remove('hidden'); }
+  else { el.classList.add('hidden'); }
+}
 function refreshTopupReq() {
   var req = document.getElementById('topupReq');
   var copy = document.getElementById('topupCopy');
-  var tg = document.getElementById('topupTg');
-  if (!req || !copy || !tg) return;
+  var phone = document.getElementById('topupPhone');
+  if (!req || !copy || !phone) return;
   if (profile.topupReq) {
     req.textContent = profile.topupReq;
     req.classList.remove('hidden');
     copy.classList.remove('hidden');
-    if (MANAGER_TELEGRAM) { tg.href = 'https://t.me/' + MANAGER_TELEGRAM; tg.classList.remove('hidden'); }
-    else { tg.classList.add('hidden'); }
+    phone.classList.remove('hidden');
+    showLink(document.getElementById('topupTg'), MANAGER_TELEGRAM ? ('https://t.me/' + MANAGER_TELEGRAM) : '');
+    showLink(document.getElementById('topupVk'), MANAGER_VK || '');
+    showLink(document.getElementById('topupMax'), MANAGER_MAX || '');
   } else {
     req.classList.add('hidden');
     copy.classList.add('hidden');
-    tg.classList.add('hidden');
+    phone.classList.add('hidden');
+    showLink(document.getElementById('topupTg'), '');
+    showLink(document.getElementById('topupVk'), '');
+    showLink(document.getElementById('topupMax'), '');
   }
 }
 document.getElementById('topupPayBtn').addEventListener('click', function () {
@@ -1473,13 +1591,32 @@ document.getElementById('topupPayBtn').addEventListener('click', function () {
   if (v > 1000000) { toast('Слишком большая сумма — согласуй с менеджером'); return; }
   var methodEl = document.getElementById('topupMethod');
   var method = methodEl ? methodEl.value : 'Перевод';
+  var methodLabels = {
+    'Перевод': 'перевод по номеру телефона',
+    'СБП': 'СБП по номеру телефона',
+    'ВКонтакте': 'через менеджера во ВКонтакте',
+    'MAX': 'через менеджера в MAX',
+    'Telegram': 'через менеджера в Telegram',
+    'Менеджер': 'через менеджера'
+  };
   var lines = [];
   lines.push('Заявка GOLD2 — пополнение баланса');
   lines.push('Игрок: ' + (profile.nickname || 'Игрок') + (profile.auth ? ' (' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + ')' : ''));
   lines.push('Сумма: ' + fmt(v) + ' · курс 1 ₽ = 1 ₽ на балансе');
-  lines.push('Способ оплаты: ' + (method === 'Перевод' ? 'перевод (СБП / по номеру телефона)' : 'через менеджера'));
-  if (method === 'Перевод') lines.push('Реквизиты: тел. ' + PAY_PHONE + ' · СБП: ' + PAY_SBP + ' · Получатель: ' + PAY_NAME);
-  else lines.push('Менеджер согласует перевод и подтвердит оплату.');
+  lines.push('Способ оплаты: ' + (methodLabels[method] || 'через менеджера'));
+  lines.push('Телефон для перевода и связи: ' + MANAGER_PHONE);
+  if (method === 'Перевод' || method === 'СБП') {
+    lines.push((method === 'СБП' ? 'СБП' : 'Перевод') + ' на номер ' + MANAGER_PHONE + ' (получатель — ' + PAY_NAME + ').');
+    lines.push('После перевода отправь эту заявку менеджеру: Telegram, ВКонтакте, MAX или по этому же номеру.');
+  } else if (method === 'ВКонтакте') {
+    lines.push('Напиши менеджеру во ВКонтакте (найди по номеру ' + MANAGER_PHONE + ') и отправь текст этой заявки.');
+  } else if (method === 'MAX') {
+    lines.push('Напиши менеджеру в MAX (поиск по номеру ' + MANAGER_PHONE + ') и отправь текст этой заявки.');
+  } else if (method === 'Telegram') {
+    lines.push('Напиши менеджеру в Telegram' + (MANAGER_TELEGRAM ? ' (@' + MANAGER_TELEGRAM + ')' : ' (по номеру ' + MANAGER_PHONE + ')') + ' и отправь текст этой заявки.');
+  } else {
+    lines.push('Менеджер согласует перевод и подтвердит оплату.');
+  }
   lines.push('Баланс зачисляется только после подтверждения оплаты менеджером.');
   lines.push('Время: ' + new Date().toLocaleString('ru-RU'));
   profile.topupReq = lines.join('\n');
@@ -1487,7 +1624,7 @@ document.getElementById('topupPayBtn').addEventListener('click', function () {
   saveProfile();
   document.getElementById('topupAmount').value = '';
   refreshTopupReq();
-  toast('Заявка создана: оплати переводом или через менеджера');
+  toast('Заявка создана: оплати переводом или отправь менеджеру');
 });
 document.getElementById('topupCopy').addEventListener('click', function () {
   var text = profile.topupReq || '';
@@ -1548,7 +1685,7 @@ if (tb) {
 }
 
 renderGrid(); renderBar(); renderSkins(); drawWheel(); renderReviews(); startSnow();
-gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances(); refreshTopupReq();
+gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances(); refreshTopupReq(); handleOAuthReturn();
 var spinBtn = document.getElementById('spinBtn');
 if (spinBtn) spinBtn.addEventListener('click', spinWheel);
 var addReviewBtn = document.getElementById('addReview');
