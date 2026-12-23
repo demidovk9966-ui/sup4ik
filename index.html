@@ -396,7 +396,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
       <option value="MAX">Через менеджера — MAX</option>
       <option value="Telegram">Через менеджера — Telegram</option>
     </select>
-    <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Телефон для перевода и связи: <b style="color:var(--gold)">+7 996 659-74-35</b>. ВКонтакте и MAX — найди менеджера по этому номеру.</p>
+    <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Телефон для перевода и связи: <b style="color:var(--gold)">+7 996 659-74-35</b>.<br>Telegram: <b>@asopik_sup4ik3</b> · ВКонтакте: <b>vk.ru/id1112918714</b> · MAX: <b>180337180</b></p>
     <button class="btn" id="topupPayBtn" type="button" style="width:100%;margin-top:8px">Оформить пополнение</button>
     <div class="topup-req hidden" id="topupReq"></div>
     <button class="btn ghost hidden" id="topupCopy" type="button" style="width:100%;margin-top:8px">Скопировать заявку</button>
@@ -605,9 +605,10 @@ var PACKS = [
   { id: 'g2500', gold: 2500, price: 1990, bonus: 350, badge: 'Выгодно' },
   { id: 'g5000', gold: 5000, price: 3790, bonus: 900, badge: 'Максимум', goldBadge: true }
 ];
-var MANAGER_TELEGRAM = '';
-var MANAGER_VK = '';
-var MANAGER_MAX = '';
+var MANAGER_TELEGRAM = 'asopik_sup4ik3';
+var MANAGER_VK = 'https://vk.ru/id1112918714';
+var MANAGER_MAX = 'https://max.ru/u/180337180';
+var MANAGER_MAX_ID = '180337180';
 var MANAGER_PHONE = '+7 996 659-74-35';
 var MANAGER_PHONE_TEL = '+79966597435';
 var PAY_PHONE = MANAGER_PHONE;
@@ -1914,9 +1915,9 @@ document.getElementById('topupPayBtn').addEventListener('click', function () {
     lines.push((method === 'СБП' ? 'СБП' : 'Перевод') + ' на номер ' + MANAGER_PHONE + ' (получатель — ' + PAY_NAME + ').');
     lines.push('После перевода отправь эту заявку менеджеру: Telegram, ВКонтакте, MAX или по этому же номеру.');
   } else if (method === 'ВКонтакте') {
-    lines.push('Напиши менеджеру во ВКонтакте (найди по номеру ' + MANAGER_PHONE + ') и отправь текст этой заявки.');
+    lines.push('Напиши менеджеру во ВКонтакте: ' + MANAGER_VK + ' — и отправь текст этой заявки.');
   } else if (method === 'MAX') {
-    lines.push('Напиши менеджеру в MAX (поиск по номеру ' + MANAGER_PHONE + ') и отправь текст этой заявки.');
+    lines.push('Напиши менеджеру в MAX (ID ' + MANAGER_MAX_ID + (MANAGER_MAX ? ', ссылка: ' + MANAGER_MAX : '') + ') и отправь текст этой заявки.');
   } else if (method === 'Telegram') {
     lines.push('Напиши менеджеру в Telegram' + (MANAGER_TELEGRAM ? ' (@' + MANAGER_TELEGRAM + ')' : ' (по номеру ' + MANAGER_PHONE + ')') + ' и отправь текст этой заявки.');
   } else {

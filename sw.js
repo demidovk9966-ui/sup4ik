@@ -1,4 +1,4 @@
-var CACHE = 'gold2-v11';
+var CACHE = 'gold2-v12';
 var ASSETS = [
   './',
   './index.html',
