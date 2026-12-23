@@ -237,6 +237,8 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 .upgrade-card select{width:100%}
 .up-chance{font-size:14px;font-weight:800;color:var(--gold);padding:8px 0;text-align:center}
 .up-result{font-size:13px;color:var(--muted);min-height:18px;text-align:center}
+.gw-form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;margin-bottom:14px}
+.gw-form select{width:100%}
 .gw-list{display:grid;gap:10px}
 .gw-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .gw-card b{font-size:14px}
@@ -345,15 +347,25 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-cases">
   <h2 class="sec">Кейсы</h2>
-  <p class="sec-note">Открывай кейсы и выбивай скины Standoff 2 — от Rare до Arcane. Демо-экономика: баланс и инвентарь хранятся только в этом браузере.</p>
-  <div class="balance-chip">Демо-баланс: <b id="caseBalance">0 ₽</b></div>
+  <p class="sec-note">Кейсы открываются только за деньги с баланса. Пополни баланс или активируй промокод — и покупай кейс. Демо-экономика: баланс и инвентарь хранятся только в этом браузере.</p>
+  <div class="balance-chip">Баланс: <b id="caseBalance">0 ₽</b></div>
+  <div class="profile-card" style="margin-bottom:12px">
+    <b>Пополнение баланса</b>
+    <label class="field" for="topupAmount">Сумма, ₽</label>
+    <input type="text" id="topupAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
+    <button class="btn" id="topupPayBtn" type="button" style="width:100%;margin-top:8px">Пополнить баланс</button>
+    <label class="field" for="promoCode">Промокод</label>
+    <input type="text" id="promoCode" placeholder="Введи промокод" autocomplete="off">
+    <button class="btn ghost" id="promoBtn" type="button" style="width:100%;margin-top:8px">Активировать промокод</button>
+    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Пополнение баланса (демо): сумма зачисляется сразу. Бесплатный бонус — только по промокоду.</p>
+  </div>
   <div class="cases" id="casesList"></div>
 </div>
 
 <div class="wrap tabpage hidden" id="tab-upgrade">
   <h2 class="sec">Апгрейд скинов</h2>
-  <p class="sec-note">Выбери скин из инвентаря и цель подороже. Шанс = цена твоего скина / цена цели. При успехе скин меняется на целевой, при провале — сгорает.</p>
-  <div class="balance-chip">Демо-баланс: <b id="upgradeBalance">0 ₽</b></div>
+  <p class="sec-note">Выбери скин (из инвентаря или любой из каталога) и цель подороже. Шанс = цена твоего скина / цена цели. При успехе скин меняется на целевой, при провале — сгорает. Скин из каталога выбирается сразу, без покупки.</p>
+  <div class="balance-chip">Баланс: <b id="upgradeBalance">0 ₽</b></div>
   <div class="upgrade-card">
     <label class="field" for="upSource">Твой скин</label>
     <select id="upSource"></select>
@@ -367,7 +379,17 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-giveaways">
   <h2 class="sec">Розыгрыши</h2>
-  <p class="sec-note">Участвуй в розыгрышах бесплатно. Это демо: заявки сохраняются локально, реальная выдача — через менеджера.</p>
+  <p class="sec-note">Участвуй в готовых розыгрышах или создай свой. Это демо: заявки сохраняются локально, реальная выдача — через менеджера.</p>
+  <div class="gw-form">
+    <b>Создать свой розыгрыш</b>
+    <label class="field" for="gwTitle">Название розыгрыша</label>
+    <input type="text" id="gwTitle" placeholder="Например, Розыгрыш M4A1 «Tempest»" autocomplete="off">
+    <label class="field" for="gwPrize">Приз</label>
+    <select id="gwPrize"></select>
+    <label class="field" for="gwDate">До какого числа</label>
+    <input type="text" id="gwDate" placeholder="Например, 31.12.2026" autocomplete="off">
+    <button class="btn" id="gwCreate" type="button" style="width:100%;margin-top:8px">Создать розыгрыш</button>
+  </div>
   <div class="gw-list" id="gwList"></div>
 </div>
 
@@ -387,8 +409,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
     <label class="field" for="wdAmount">Сумма, ₽</label>
     <input type="text" id="wdAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
     <button class="btn" id="wdBtn" type="button" style="width:100%;margin-top:10px">Вывести</button>
-    <button class="btn ghost" id="topupBtn" type="button" style="width:100%;margin-top:8px">Пополнить демо-баланс +1 000 ₽</button>
-    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Демо-вывод: реальные выплаты согласуются с менеджером.</p>
+    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Вывод — согласуется с менеджером. Пополнение и промокод — во вкладке «Кейсы».</p>
   </div>
   <div class="profile-card">
     <b>Инвентарь</b>
@@ -471,7 +492,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
     <h3 id="caseTitle">Кейс</h3>
     <div class="case-window"><div class="case-strip" id="caseStrip"></div><div class="case-pointer"></div></div>
     <div class="case-result" id="caseResult"></div>
-    <button class="btn" id="caseClose" type="button" style="width:100%">Забрать</button>
+    <button class="btn" id="caseClose" type="button" style="width:100%">Закрыть</button>
   </div>
 </div>
 
@@ -935,14 +956,22 @@ function pickWeighted(ids) {
 }
 
 var PROF_KEY = 's2gold_profile';
+var PROF_VER = 2;
 function defaultProfile() {
-  return { nickname: 'Игрок', balance: 5000, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [] };
+  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [] };
 }
 var profile = defaultProfile();
-try {
-  var sp = JSON.parse(localStorage.getItem(PROF_KEY) || 'null');
-  if (sp && typeof sp === 'object') { for (var pk in profile) if (sp[pk] !== undefined) profile[pk] = sp[pk]; }
-} catch (e) {}
+var savedProfile = null;
+try { savedProfile = JSON.parse(localStorage.getItem(PROF_KEY) || 'null'); } catch (e) {}
+if (savedProfile && typeof savedProfile === 'object') {
+  for (var pk in profile) if (savedProfile[pk] !== undefined) profile[pk] = savedProfile[pk];
+}
+if (!savedProfile || savedProfile.econV !== PROF_VER) {
+  profile.balance = 0;
+  profile.promos = [];
+  profile.econV = PROF_VER;
+  saveProfile();
+}
 function saveProfile() { try { localStorage.setItem(PROF_KEY, JSON.stringify(profile)); } catch (e) {} }
 function addHist(txt) {
   profile.history.unshift(txt);
@@ -983,7 +1012,7 @@ function openCase(cid) {
   if (caseBusy) return;
   var c = caseById(cid);
   if (!c) return;
-  if (profile.balance < c.price) { toast('Недостаточно демо-баланса — пополни в профиле'); return; }
+  if (profile.balance < c.price) { toast('Недостаточно баланса — пополни в разделе «Кейсы»'); return; }
   caseBusy = true;
   profile.balance -= c.price;
   saveProfile(); renderBalances(); renderProfile();
@@ -1025,6 +1054,11 @@ function openCase(cid) {
   }, 3400);
 }
 
+function upgradeSourceSkin() {
+  var val = document.getElementById('upSource').value || '';
+  if (val.indexOf('pool:') === 0) return poolById(val.slice(5));
+  return poolById(profile.inventory[parseInt(val, 10)]);
+}
 function renderUpgrade() {
   var src = document.getElementById('upSource');
   var tgt = document.getElementById('upTarget');
@@ -1033,16 +1067,24 @@ function renderUpgrade() {
   var inv = profile.inventory || [];
   var prevSrc = src.value;
   src.innerHTML = '';
-  if (inv.length === 0) {
-    src.appendChild(new Option('Нет скинов — открой кейс', ''));
-  } else {
+  if (inv.length > 0) {
+    var g1 = document.createElement('optgroup');
+    g1.label = 'Инвентарь';
     inv.forEach(function (id, idx) {
       var s = poolById(id);
-      if (s) src.appendChild(new Option(s.name + ' — ' + fmt(s.price), String(idx)));
+      if (s) g1.appendChild(new Option(s.name + ' — ' + fmt(s.price), String(idx)));
     });
+    src.appendChild(g1);
   }
+  var g2 = document.createElement('optgroup');
+  g2.label = 'Каталог (сразу, без покупки)';
+  POOL.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (s) {
+    g2.appendChild(new Option(s.name + ' — ' + fmt(s.price), 'pool:' + s.id));
+  });
+  src.appendChild(g2);
   if (prevSrc) src.value = prevSrc;
-  var item = inv[parseInt(src.value, 10)] ? poolById(inv[parseInt(src.value, 10)]) : null;
+  if (!src.value) src.selectedIndex = 0;
+  var item = upgradeSourceSkin();
   var prevTgt = tgt.value;
   tgt.innerHTML = '';
   var list = POOL.filter(function (s) { return !item || s.price > item.price; }).sort(function (a, b) { return a.price - b.price; });
@@ -1055,8 +1097,7 @@ function updateChance() {
   var tgt = document.getElementById('upTarget');
   var out = document.getElementById('upChance');
   if (!src || !tgt || !out) return;
-  var item = profile.inventory[parseInt(src.value, 10)];
-  var itemSkin = item ? poolById(item) : null;
+  var itemSkin = upgradeSourceSkin();
   var targetSkin = poolById(tgt.value);
   if (!itemSkin || !targetSkin) { out.textContent = 'Шанс: —'; return; }
   var chance = Math.min(99, Math.max(1, Math.floor(itemSkin.price / targetSkin.price * 100)));
@@ -1065,9 +1106,10 @@ function updateChance() {
 function doUpgrade() {
   var src = document.getElementById('upSource');
   var tgt = document.getElementById('upTarget');
-  var idx = parseInt(src.value, 10);
-  var itemId = profile.inventory[idx];
-  var item = poolById(itemId);
+  var val = src.value || '';
+  var fromPool = val.indexOf('pool:') === 0;
+  var idx = parseInt(val, 10);
+  var item = upgradeSourceSkin();
   var target = poolById(tgt.value);
   var res = document.getElementById('upResult');
   if (!item || !target) { toast('Выбери скин и цель'); return; }
@@ -1075,7 +1117,7 @@ function doUpgrade() {
   var chance = Math.min(99, Math.max(1, Math.floor(item.price / target.price * 100)));
   var ok = Math.random() * 100 < chance;
   if (ok) {
-    profile.inventory.splice(idx, 1);
+    if (!fromPool) profile.inventory.splice(idx, 1);
     profile.inventory.push(target.id);
     var profit = target.price - item.price;
     profile.upgradeProfit += profit;
@@ -1084,10 +1126,14 @@ function doUpgrade() {
     res.style.color = 'var(--ok)';
     toast('Апгрейд успешен!');
   } else {
-    profile.inventory.splice(idx, 1);
-    profile.upgradeProfit -= item.price;
-    addHist('Апгрейд провален: ' + item.name + ' (-' + fmt(item.price) + ')');
-    res.textContent = 'Не повезло — ' + item.name + ' сгорел.';
+    if (!fromPool) {
+      profile.inventory.splice(idx, 1);
+      profile.upgradeProfit -= item.price;
+      addHist('Апгрейд провален: ' + item.name + ' (-' + fmt(item.price) + ')');
+      res.textContent = 'Не повезло — ' + item.name + ' сгорел.';
+    } else {
+      res.textContent = 'Не повезло — ' + item.name + ' не выпал (бесплатный скин из каталога не сгорел).';
+    }
     res.style.color = '#ff6b6b';
     toast('Апгрейд не удался');
   }
@@ -1100,17 +1146,33 @@ var GIVEAWAYS = [
   { id: 'gw3', title: 'FN FAL «Christmas Symbol»', sub: '2 победителя · до 27.12.2026', members: 41 },
   { id: 'gw4', title: 'Ежедневный розыгрыш 300 ₽ на баланс', sub: '5 победителей · каждый день', members: 213 }
 ];
+function gwPrizeOptions() {
+  var sel = document.getElementById('gwPrize');
+  if (!sel) return;
+  sel.innerHTML = '';
+  POOL.forEach(function (s) { sel.appendChild(new Option(s.name + ' — ' + fmt(s.price), s.id)); });
+}
 function renderGiveaways() {
   var box = document.getElementById('gwList');
   if (!box) return;
   box.innerHTML = '';
-  GIVEAWAYS.forEach(function (g) {
+  var all = (profile.myGiveaways || []).concat(GIVEAWAYS);
+  all.forEach(function (g) {
+    var mine = g.mine === true;
     var joined = profile.joined.indexOf(g.id) >= 0;
     var el = document.createElement('div');
     el.className = 'gw-card';
-    el.innerHTML = '<div><b>' + g.title + '</b><small>' + g.sub + '</small><small>Участников: ' + (g.members + (joined ? 1 : 0)) + '</small></div>' +
-      '<button type="button" class="gw-btn' + (joined ? ' joined' : '') + '">' + (joined ? 'Вы участвуете ✓' : 'Участвовать') + '</button>';
+    el.innerHTML = '<div><b>' + g.title + (mine ? ' <span style="color:var(--orange);font-size:11px">· ваш</span>' : '') + '</b><small>' + g.sub + '</small><small>Участников: ' + (g.members + (joined ? 1 : 0)) + '</small></div>' +
+      (mine ? '<button type="button" class="gw-btn joined">Удалить</button>'
+            : '<button type="button" class="gw-btn' + (joined ? ' joined' : '') + '">' + (joined ? 'Вы участвуете ✓' : 'Участвовать') + '</button>');
     el.querySelector('.gw-btn').addEventListener('click', function () {
+      if (mine) {
+        profile.myGiveaways = (profile.myGiveaways || []).filter(function (x) { return x.id !== g.id; });
+        addHist('Удалён розыгрыш: ' + g.title);
+        saveProfile(); renderGiveaways();
+        toast('Розыгрыш удалён');
+        return;
+      }
       if (profile.joined.indexOf(g.id) >= 0) { toast('Вы уже участвуете'); return; }
       profile.joined.push(g.id);
       addHist('Участие в розыгрыше: ' + g.title);
@@ -1120,6 +1182,28 @@ function renderGiveaways() {
     box.appendChild(el);
   });
 }
+document.getElementById('gwCreate').addEventListener('click', function () {
+  var title = document.getElementById('gwTitle').value.trim();
+  var prizeSel = document.getElementById('gwPrize');
+  var prize = prizeSel ? poolById(prizeSel.value) : null;
+  var date = document.getElementById('gwDate').value.trim();
+  if (!title) { toast('Напиши название розыгрыша'); return; }
+  if (!prize) { toast('Выбери приз'); return; }
+  if (!profile.myGiveaways) profile.myGiveaways = [];
+  profile.myGiveaways.unshift({
+    id: 'my' + Date.now(),
+    title: title,
+    sub: 'Приз: ' + prize.name + ' — ' + fmt(prize.price) + (date ? ' · до ' + date : ' · дата не указана') + ' · создатель: ' + (profile.nickname || 'Игрок'),
+    members: 1,
+    mine: true
+  });
+  addHist('Создан розыгрыш: ' + title);
+  saveProfile();
+  document.getElementById('gwTitle').value = '';
+  document.getElementById('gwDate').value = '';
+  renderGiveaways();
+  toast('Розыгрыш создан!');
+});
 
 function renderProfile() {
   var av = document.getElementById('profAvatar');
@@ -1170,11 +1254,32 @@ document.getElementById('wdBtn').addEventListener('click', function () {
   document.getElementById('wdAmount').value = '';
   toast('Выведено ' + fmt(v) + ' (демо)');
 });
-document.getElementById('topupBtn').addEventListener('click', function () {
-  profile.balance += 1000;
-  addHist('Пополнение демо-баланса +1 000 ₽');
+var PROMO = { SHOPSS: 1000 };
+function topupBalance(v) {
+  profile.balance += v;
+  addHist('Пополнение баланса +' + fmt(v));
   saveProfile(); renderProfile(); renderBalances();
-  toast('+1 000 ₽ (демо)');
+  toast('Баланс пополнен на ' + fmt(v));
+}
+document.getElementById('topupPayBtn').addEventListener('click', function () {
+  var raw = String(document.getElementById('topupAmount').value).replace(/[^0-9]/g, '');
+  var v = parseInt(raw, 10);
+  if (!v || v <= 0) { toast('Введи сумму пополнения'); return; }
+  document.getElementById('topupAmount').value = '';
+  topupBalance(v);
+});
+document.getElementById('promoBtn').addEventListener('click', function () {
+  var code = String(document.getElementById('promoCode').value).trim().toLowerCase();
+  if (!code) { toast('Введи промокод'); return; }
+  if (!PROMO[code.toUpperCase()]) { toast('Промокод не найден'); return; }
+  if (profile.promos.indexOf(code) >= 0) { toast('Промокод уже использован'); return; }
+  profile.promos.push(code);
+  var bonus = PROMO[code.toUpperCase()];
+  profile.balance += bonus;
+  addHist('Промокод ' + code.toUpperCase() + ': +' + fmt(bonus) + ' бесплатно');
+  saveProfile(); renderProfile(); renderBalances();
+  document.getElementById('promoCode').value = '';
+  toast('Промокод активирован: +' + fmt(bonus) + ' на баланс');
 });
 document.getElementById('upSource').addEventListener('change', renderUpgrade);
 document.getElementById('upTarget').addEventListener('change', updateChance);
@@ -1208,7 +1313,7 @@ if (tb) {
 }
 
 renderGrid(); renderBar(); renderSkins(); drawWheel(); renderReviews(); startSnow();
-renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances();
+gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances();
 var spinBtn = document.getElementById('spinBtn');
 if (spinBtn) spinBtn.addEventListener('click', spinWheel);
 var addReviewBtn = document.getElementById('addReview');

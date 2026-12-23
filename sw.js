@@ -1,4 +1,4 @@
-﻿var CACHE = 'gold2-v4';
+﻿var CACHE = 'gold2-v5';
 var ASSETS = [
   './',
   './index.html',
@@ -44,4 +44,5 @@ self.addEventListener('fetch', function (event) {
     })
   );
 });
+
 
