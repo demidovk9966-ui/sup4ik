@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e11">
+<meta name="description" content="Покупка золота Standoff 2: выбери пакет, укажи игровой ID и оформи заявку.">
+<title>GOLD2 — золото Standoff 2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0e0e11; --panel:#17171c; --panel2:#1e1e26; --line:#2a2a33;
+  --text:#f2f2f4; --muted:#9b9ba6; --orange:#ff7a1a; --orange2:#ff9640;
+  --gold:#f5c542; --ok:#3ddc84;
+  --r:14px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.45;
+  min-height:100vh; padding-bottom: calc(84px + var(--safe-b));
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--orange2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+header.top{
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg, rgba(14,14,17,.96), rgba(14,14,17,.82));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top-in{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;font-size:18px}
+.brand .mark{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--orange),#c94f00);color:#120c04;font-weight:900;font-size:14px;
+  box-shadow:0 4px 14px rgba(255,122,26,.35);
+}
+.brand small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1.6px;margin-top:-2px}
+#installBtn{
+  display:none; align-items:center;gap:6px;
+  background:var(--orange); color:#160d02; border:0; border-radius:10px;
+  padding:9px 13px; font-weight:700; font-size:13px;
+}
+#installBtn.show{display:inline-flex}
+
+.hero{padding:28px 0 10px;position:relative}
+.hero .kicker{color:var(--orange);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(28px,7vw,46px);line-height:1.08;margin:10px 0 12px;font-weight:800;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:var(--muted);margin:0;max-width:52ch;font-size:15px}
+.hero-stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--muted)}
+.stat b{display:block;color:var(--text);font-size:15px;margin-bottom:1px}
+
+h2.sec{font-size:20px;margin:30px 0 6px;font-weight:800}
+.sec-note{color:var(--muted);font-size:13px;margin:0 0 14px}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.pack{
+  position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 14px;
+  display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--text);
+  transition:border-color .15s, transform .1s;
+}
+.pack:hover{border-color:#4a4a58}
+.pack:active{transform:scale(.985)}
+.pack.hot{border-color:var(--orange);box-shadow:0 0 0 1px rgba(255,122,26,.25), 0 10px 30px rgba(255,122,26,.08)}
+.badge{position:absolute;top:-9px;left:12px;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  background:var(--orange);color:#180d02;padding:3px 8px;border-radius:6px}
+.badge.gold{background:var(--gold);color:#1d1602}
+.gold-ico{display:flex;align-items:center;gap:8px}
+.coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,var(--gold) 55%,#b8860b);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gold-ico b{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.gold-ico span{font-size:12px;color:var(--muted)}
+.bonus{font-size:12px;color:var(--ok);font-weight:700}
+.price-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.price{font-size:18px;font-weight:800}
+.per{font-size:11px;color:var(--muted)}
+.add-btn{margin-top:2px;background:var(--orange);color:#170d02;border:0;border-radius:10px;padding:10px;font-weight:800;font-size:14px}
+.add-btn.in-cart{background:#26262f;color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+
+.how{display:grid;gap:10px;margin-top:8px}
+.how-step{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.how-step .n{flex:0 0 28px;height:28px;border-radius:50%;background:#26262f;color:var(--orange);display:grid;place-items:center;font-weight:800;font-size:13px}
+.how-step b{display:block;font-size:14px}
+.how-step span{color:var(--muted);font-size:13px}
+
+.faq{margin-top:8px;display:grid;gap:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+summary{padding:13px 0;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::after{content:"+";color:var(--orange);font-weight:800}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 14px;color:var(--muted);font-size:13px}
+
+footer{padding:30px 16px calc(30px + var(--safe-b));color:#6b6b78;font-size:12px;text-align:center;border-top:1px solid var(--line);margin-top:30px}
+footer b{color:#9b9ba6}
+
+/* cart bar */
+.cartbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:10px 16px calc(10px + var(--safe-b));
+  background:linear-gradient(180deg, rgba(14,14,17,0), rgba(14,14,17,.96) 35%);
+  display:none;
+}
+.cartbar.show{display:block}
+.cartbar-in{
+  max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);
+}
+.cartbar .info{font-size:12px;color:var(--muted)}
+.cartbar .info b{display:block;color:var(--text);font-size:16px;font-weight:800}
+.btn{background:var(--orange);color:#170d02;border:0;border-radius:10px;padding:11px 16px;font-weight:800;font-size:14px}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* sheet */
+.sheet-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.66);display:none;align-items:flex-end;justify-content:center}
+.sheet-backdrop.show{display:flex}
+.sheet{
+  width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+  background:var(--bg);border:1px solid var(--line);border-bottom:0;
+  border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--safe-b));
+  animation:up .18s ease-out;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet-head h3{margin:0;font-size:18px}
+.x{width:34px;height:34px;border-radius:50%;background:#26262f;border:0;font-size:18px;line-height:1;color:var(--muted)}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cart-row .nm{font-size:14px;font-weight:700}
+.cart-row .nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;background:#26262f;border:1px solid var(--line);font-weight:800;font-size:16px;line-height:1}
+.qty span{min-width:18px;text-align:center;font-weight:700}
+.cart-row .sum{font-weight:800;min-width:62px;text-align:right;font-size:14px}
+.total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding:14px 0}
+label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+input[type=text],textarea,select{
+  width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px;color:var(--text);font:inherit;font-size:15px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--orange)}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay label{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.pay input{accent-color:var(--orange);margin:0}
+.pay label:has(input:checked){border-color:var(--orange);color:var(--orange)}
+details.pay-details{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+details.pay-details summary{padding:10px 0;font-size:13px}
+details.pay-details p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+details.pay-details p b{color:var(--text)}
+.install-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:8px}
+.install-card h3{margin:0 0 8px;font-size:16px}
+.install-card ol{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+.install-card li{margin:5px 0}
+.install-card li b{color:var(--text)}
+.install-card .note{color:var(--muted);font-size:12px;margin:10px 0 0}
+.err{color:#ff6b6b;font-size:12px;margin-top:6px;display:none}
+.err.show{display:block}
+.done{text-align:center;padding:22px 0}
+.done .ic{width:54px;height:54px;border-radius:50%;background:rgba(61,220,132,.15);color:var(--ok);display:grid;place-items:center;font-size:26px;margin:0 auto 12px}
+.done h4{margin:0 0 6px;font-size:18px}
+.done p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.order-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;white-space:pre-wrap;font-size:13px;margin:10px 0 14px}
+.order-box code{font-family:Consolas,monospace;font-size:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:70;background:#26262f;border:1px solid var(--line);
+  padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.hidden{display:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap,footer{position:relative;z-index:1}
+body{background:linear-gradient(180deg,#0a1124 0%,#0d1018 42%,#0e0e11 100%)}
+.skins{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.skin{background:linear-gradient(180deg,#16233a,#10141f);border:1px solid #24365a;border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.skin-img{height:118px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(circle at 50% 40%,#2a4170 0%,#101a2c 72%);overflow:hidden;padding:6px}
+.skin-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.skin-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rar{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#c084fc;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.45);padding:2px 6px;border-radius:5px}
+.skin-coll{font-size:11px;color:var(--muted)}
+.skin-name{font-size:14px;font-weight:700;line-height:1.25}
+.roul{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.wheel-box{position:relative;width:240px;height:240px}
+#wheel{width:240px;height:240px;border-radius:50%;display:block;transition:transform 3.2s cubic-bezier(.15,.8,.2,1);box-shadow:0 0 0 6px #1e2a44,0 12px 30px rgba(0,0,0,.5)}
+.pointer{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--gold);z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.roul-result{font-size:15px;font-weight:700;color:var(--gold);min-height:22px;text-align:center}
+.roul-bal{font-size:13px;color:var(--muted)}
+.reviews{display:grid;gap:10px;margin-bottom:14px}
+.review{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.review-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}
+.review-head b{font-size:14px}
+.review .stars{color:var(--gold);font-size:13px;letter-spacing:1px}
+.review p{margin:6px 0 4px;font-size:13px}
+.review .date{font-size:11px;color:var(--muted)}
+.review-form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="mark">S2</span>
+      <span>GOLD2<small>ЗОЛОТО STANDOFF 2</small></span>
+    </div>
+    <button id="installBtn" type="button">⬇ Установить</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker">❄ Standoff 2 · зимняя коллекция</div>
+    <h1>Пополни <em>золото</em><br>за пару минут</h1>
+    <p>Выбери пакет, укажи свой игровой ID — заявка уйдёт сразу. Цены примерные: правь их в одном месте в коде.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>1–15 мин</b>зачисление</div>
+      <div class="stat"><b>6 пакетов</b>от 100 до 5000</div>
+      <div class="stat"><b>Без пароля</b>нужен только ID</div>
+    </div>
+  </section>
+
+  <h2 class="sec">Пакеты золота</h2>
+  <p class="sec-note">Бонусное золото начисляется сверху пакета.</p>
+  <div class="grid" id="grid"></div>
+
+  <h2 class="sec">Скины оружия</h2>
+  <p class="sec-note">Выбери скин и добавь его в заявку — менеджер подтвердит наличие и цену.</p>
+  <div class="skins" id="skins"></div>
+
+  <h2 class="sec">Зимняя рулетка</h2>
+  <p class="sec-note">Крути и выбивай бесплатную голду — от 1 до 10 золота за прокрут.</p>
+  <div class="roul">
+    <div class="wheel-box">
+      <canvas id="wheel" width="480" height="480"></canvas>
+      <span class="pointer"></span>
+    </div>
+    <button class="btn" id="spinBtn" type="button">🎡 Крутить</button>
+    <div class="roul-result" id="roulResult"></div>
+    <div class="roul-bal">Бесплатно выбито: <b id="freeGoldTotal">0</b> золота</div>
+  </div>
+
+  <h2 class="sec">Отзывы</h2>
+  <div class="reviews" id="reviews"></div>
+  <div class="review-form">
+    <input type="text" id="revName" placeholder="Имя" autocomplete="off">
+    <div class="pay" role="radiogroup" aria-label="Оценка">
+      <label><input type="radio" name="rate" value="5" checked> ★★★★★</label>
+      <label><input type="radio" name="rate" value="4"> ★★★★</label>
+      <label><input type="radio" name="rate" value="3"> ★★★</label>
+    </div>
+    <textarea id="revText" rows="2" placeholder="Твоё впечатление от покупки"></textarea>
+    <button class="btn" id="addReview" type="button">Оставить отзыв</button>
+  </div>
+
+  <h2 class="sec">Как это работает</h2>
+  <div class="how">
+    <div class="how-step"><div class="n">1</div><div><b>Выбери пакет</b><span>Добавь нужное количество в корзину.</span></div></div>
+    <div class="how-step"><div class="n">2</div><div><b>Укажи игровой ID</b><span>Он виден в профиле Standoff 2.</span></div></div>
+    <div class="how-step"><div class="n">3</div><div><b>Оформи заявку</b><span>Скопируй текст заказа и отправь менеджеру — он подтвердит оплату и зачислит золото.</span></div></div>
+  </div>
+
+  <h2 class="sec">Скачать на Android</h2>
+  <div class="install-card">
+    <h3>Установи GOLD2 как приложение</h3>
+    <ol>
+      <li>Открой <b>эту страницу в Chrome</b>.</li>
+      <li>Нажми меню <b>⋮</b> → <b>Установить приложение</b> (или «Добавить на главный экран»).</li>
+      <li>Нажми <b>Установить</b> — иконка появится на экране телефона.</li>
+    </ol>
+    <p class="note">Если кнопка установки не появилась автоматически, нажми кнопку «⬇ Установить» вверху страницы или меню Chrome. Для работы нужен адрес в интернете (HTTPS).</p>
+  </div>
+
+  <h2 class="sec">Вопросы</h2>
+  <div class="faq">
+    <details><summary>Это официальный магазин?</summary><p>Нет. Это независимая витрина. Перед запуском проверь правила Standoff 2 и требования площадки/платёжного провайдера.</p></details>
+    <details><summary>Нужен ли пароль от аккаунта?</summary><p>Нет. Для зачисления достаточно игрового ID. Никогда не сообщай пароль или код из SMS.</p></details>
+    <details><summary>Почему цены «примерные»?</summary><p>Прайс задан в коде как демо. Замени его на свой в массиве <code>PACKS</code> в <code>index.html</code>.</p></details>
+  </div>
+</div>
+
+<footer>
+  <b>GOLD2</b> — демо-витрина. Не является официальным сервисом Standoff 2.<br>
+  Сделано как PWA: открой в Chrome → «Установить приложение».
+</footer>
+
+<div class="cartbar" id="cartbar">
+  <div class="cartbar-in">
+    <div class="info">В заявке <span id="cartCount">0</span> шт.<b id="cartTotal">0 ₽</b></div>
+    <button class="btn" id="openCart" type="button">Оформить</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="backdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="cartView">
+      <div class="sheet-head"><h3 id="sheetTitle">Корзина</h3><button class="x" id="closeCart" type="button" aria-label="Закрыть">×</button></div>
+      <div id="cartItems"></div>
+      <div class="total"><span>Итого</span><span id="sheetTotal">0 ₽</span></div>
+      <label class="field" for="playerId">Игровой ID или ник в Standoff 2 *</label>
+      <input type="text" id="playerId" placeholder="Например, 123456789" autocomplete="off" inputmode="text">
+      <div class="err" id="idErr">Укажи игровой ID или ник — без него не сможем зачислить.</div>
+      <label class="field" for="contact">Способ связи (Telegram / почта)</label>
+      <input type="text" id="contact" placeholder="@username" autocomplete="off">
+      <label class="field">Оплата</label>
+      <div class="pay" role="radiogroup" aria-label="Способ оплаты">
+        <label><input type="radio" name="pay" value="СБП" checked> СБП</label>
+        <label><input type="radio" name="pay" value="Перевод"> Перевод</label>
+        <label><input type="radio" name="pay" value="Другое"> Другое</label>
+      </div>
+      <div class="pay-info" id="payInfo" style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
+      <details class="pay-details">
+        <summary>Реквизиты для оплаты</summary>
+        <p>ЦБ РФ: телефон <b id="payPhone">не указан</b>.<br>
+        СБП: переведи на телефон или по QR — <b id="paySbp">не указан</b>.<br>
+        Получатель: <b id="payName">не указан</b>.<br>
+        В назначении платежа укажи свой ID из Standoff 2.</p>
+      </details>
+      <label class="field" for="comment">Комментарий</label>
+      <textarea id="comment" rows="2" placeholder="Сервер, пожелания…"></textarea>
+      <button class="btn" id="submitOrder" type="button" style="width:100%;margin-top:14px">Оформить заявку</button>
+      <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Оплата не проходит через сайт: заявка формируется для отправки менеджеру. Подключи платёжный сервис, если нужна онлайн-оплата.</p>
+    </div>
+
+    <div id="doneView" class="hidden">
+      <div class="sheet-head"><h3>Заявка готова</h3><button class="x" id="closeDone" type="button" aria-label="Закрыть">×</button></div>
+      <div class="done">
+        <div class="ic">✓</div>
+        <h4>Осталось отправить менеджеру</h4>
+        <p>Скопируй текст заказа и отправь в Telegram — менеджер подтвердит оплату и зачислит золото.</p>
+      </div>
+      <div class="order-box" id="orderText"></div>
+      <button class="btn" id="copyOrder" type="button" style="width:100%">Скопировать заказ</button>
+      <a id="tgLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;font-size:13px">Открыть Telegram менеджера</a>
+      <button class="btn ghost" id="newOrder" type="button" style="width:100%;margin-top:10px">Новая заявка</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово</div>
+
+<script>
+var PACKS = [
+  { id: 'g100',  gold: 100,  price: 99,   bonus: 0   },
+  { id: 'g250',  gold: 250,  price: 229,  bonus: 0   },
+  { id: 'g500',  gold: 500,  price: 449,  bonus: 25,  badge: 'Выгодно' },
+  { id: 'g1000', gold: 1000, price: 849,  bonus: 100, badge: 'Хит', hot: true },
+  { id: 'g2500', gold: 2500, price: 1990, bonus: 350, badge: 'Выгодно' },
+  { id: 'g5000', gold: 5000, price: 3790, bonus: 900, badge: 'Максимум', goldBadge: true }
+];
+var MANAGER_TELEGRAM = '';
+var PAY_PHONE = '+7 (000) 000-00-00';
+var PAY_SBP = 'ссылка/QR не указана';
+var PAY_NAME = 'Имя получателя';
+var PAY_TEXT = {
+  'СБП': 'Оплата через СБП: после оформления менеджер пришлёт ссылку или QR.',
+  'Перевод': 'Перевод по номеру телефона: нажми «Скопировать заказ» и отправь менеджеру, он даст реквизиты.',
+  'Другое': 'Другой способ: согласуй с менеджером в Telegram.'
+};
+
+var cart = {};
+try { cart = JSON.parse(localStorage.getItem('s2gold_cart') || '{}') || {}; } catch (e) { cart = {}; }
+
+function saveCart() {
+  try { localStorage.setItem('s2gold_cart', JSON.stringify(cart)); } catch (e) {}
+}
+function fmt(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+function packById(id) { for (var i = 0; i < PACKS.length; i++) if (PACKS[i].id === id) return PACKS[i]; return null; }
+function totalCount() { var n = 0; for (var k in cart) n += cart[k]; return n; }
+function totalSum() { var s = 0; for (var k in cart) { var p = packById(k); if (p) s += p.price * cart[k]; } return s; }
+
+function renderGrid() {
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  PACKS.forEach(function (p) {
+    var inCart = cart[p.id] > 0;
+    var el = document.createElement('div');
+    el.className = 'pack' + (p.hot ? ' hot' : '');
+    var badge = p.badge ? '<span class="badge' + (p.goldBadge ? ' gold' : '') + '">' + p.badge + '</span>' : '';
+    var bonus = p.bonus > 0 ? '<div class="bonus">+' + p.bonus + ' бонусных</div>' : '';
+    el.innerHTML = badge +
+      '<div class="gold-ico"><span class="coin"></span><b>' + p.gold.toLocaleString('ru-RU') + '</b><span>золота</span></div>' +
+      bonus +
+      '<div class="price-row"><span class="price">' + fmt(p.price) + '</span><span class="per">' + (p.price / p.gold).toFixed(2) + ' ₽/шт</span></div>' +
+      '<button type="button" class="add-btn' + (inCart ? ' in-cart' : '') + '">' + (inCart ? 'В корзине: ' + cart[p.id] : 'Добавить') + '</button>';
+    el.querySelector('.add-btn').addEventListener('click', function () {
+      cart[p.id] = (cart[p.id] || 0) + 1;
+      saveCart(); renderGrid(); renderBar(); renderCart();
+      toast('Добавлено: ' + p.gold + ' золота');
+    });
+    grid.appendChild(el);
+  });
+}
+
+function renderBar() {
+  var bar = document.getElementById('cartbar');
+  var n = totalCount();
+  if (n > 0 || skinCart.length > 0) {
+    bar.classList.add('show');
+    document.getElementById('cartCount').textContent = n + skinCart.length;
+    document.getElementById('cartTotal').textContent = fmt(totalSum());
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+function renderCart() {
+  var box = document.getElementById('cartItems');
+  var keys = Object.keys(cart).filter(function (k) { return cart[k] > 0; });
+  if (keys.length === 0) {
+    box.innerHTML = '<p style="color:var(--muted);font-size:14px;padding:16px 0">Корзина пуста. Добавь пакет золота.</p>';
+  } else {
+    box.innerHTML = '';
+    keys.forEach(function (k) {
+      var p = packById(k); if (!p) return;
+      var row = document.createElement('div');
+      row.className = 'cart-row';
+      var totalGold = p.gold + p.bonus;
+      row.innerHTML = '<div class="nm">' + p.gold.toLocaleString('ru-RU') + ' золота' +
+        (p.bonus ? ' <small>+' + p.bonus + ' бонус · всего ' + totalGold + '</small>' : '') +
+        '</div><div class="qty"><button type="button" data-act="minus" aria-label="Меньше">−</button><span>' + cart[k] +
+        '</span><button type="button" data-act="plus" aria-label="Больше">+</button></div><div class="sum">' + fmt(p.price * cart[k]) + '</div>';
+      row.querySelector('[data-act="minus"]').addEventListener('click', function () {
+        cart[k] = cart[k] - 1; if (cart[k] <= 0) delete cart[k];
+        saveCart(); renderGrid(); renderBar(); renderCart();
+      });
+      row.querySelector('[data-act="plus"]').addEventListener('click', function () {
+        cart[k] = cart[k] + 1;
+        saveCart(); renderGrid(); renderBar(); renderCart();
+      });
+      box.appendChild(row);
+    });
+  }
+  skinCart.forEach(function (sid) {
+    for (var j = 0; j < SKINS.length; j++) {
+      if (SKINS[j].id !== sid) continue;
+      var sk = SKINS[j];
+      var srow = document.createElement('div');
+      srow.className = 'cart-row';
+      srow.innerHTML = '<div class="nm">' + sk.name + '<small>скин · цена после подтверждения</small></div>' +
+        '<div class="sum"><button type="button" class="x" aria-label="Убрать скин">×</button></div>';
+      srow.querySelector('button').addEventListener('click', function () {
+        skinCart.splice(skinCart.indexOf(sid), 1);
+        saveSkins(); renderSkins(); renderBar(); renderCart();
+      });
+      box.appendChild(srow);
+      break;
+    }
+  });
+  document.getElementById('sheetTotal').textContent = fmt(totalSum());
+}
+
+function openSheet(show) {
+  var bd = document.getElementById('backdrop');
+  bd.classList.toggle('show', show);
+  document.body.style.overflow = show ? 'hidden' : '';
+}
+document.getElementById('openCart').addEventListener('click', function () {
+  renderCart();
+  document.getElementById('cartView').classList.remove('hidden');
+  document.getElementById('doneView').classList.add('hidden');
+  openSheet(true);
+});
+document.getElementById('closeCart').addEventListener('click', function () { openSheet(false); });
+document.getElementById('closeDone').addEventListener('click', function () { openSheet(false); });
+document.getElementById('backdrop').addEventListener('click', function (e) { if (e.target === this) openSheet(false); });
+
+var toastTimer;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+}
+
+document.getElementById('submitOrder').addEventListener('click', function () {
+  var pid = document.getElementById('playerId').value.trim();
+  var err = document.getElementById('idErr');
+  if (!pid) { err.classList.add('show'); document.getElementById('playerId').focus(); return; }
+  err.classList.remove('show');
+  if (totalCount() === 0 && skinCart.length === 0) { toast('Сначала добавь пакет золота или скин'); return; }
+
+  var contact = document.getElementById('contact').value.trim();
+  var comment = document.getElementById('comment').value.trim();
+  var pay = document.querySelector('input[name="pay"]:checked');
+  var payName = pay ? pay.value : 'СБП';
+
+  var lines = [];
+  lines.push('Заказ GOLD2 — Standoff 2');
+  lines.push('Игровой ID: ' + pid);
+  var idx = 1;
+  for (var k in cart) {
+    if (cart[k] > 0) {
+      var p = packById(k); if (!p) continue;
+      lines.push(idx + ') ' + p.gold + ' золота' + (p.bonus ? ' (+' + p.bonus + ' бонус)' : '') + ' × ' + cart[k] + ' = ' + fmt(p.price * cart[k]));
+      idx++;
+    }
+  }
+  if (skinCart.length > 0) {
+    var sidx = 1;
+    skinCart.forEach(function (sid) {
+      for (var j = 0; j < SKINS.length; j++) {
+        if (SKINS[j].id === sid) {
+          lines.push('Скин ' + sidx + ': ' + SKINS[j].name + ' (цена после подтверждения)');
+          sidx++;
+          break;
+        }
+      }
+    });
+  }
+  if (freeGold > 0) lines.push('Бесплатная золота из рулетки (демо): ' + freeGold);
+  lines.push('Итого: ' + fmt(totalSum()));
+  lines.push('Оплата: ' + payName);
+  if (contact) lines.push('Связь: ' + contact);
+  if (comment) lines.push('Комментарий: ' + comment);
+
+  var text = lines.join('\n');
+  document.getElementById('orderText').textContent = text;
+  document.getElementById('cartView').classList.add('hidden');
+  document.getElementById('doneView').classList.remove('hidden');
+
+  var tg = document.getElementById('tgLink');
+  if (MANAGER_TELEGRAM) {
+    tg.href = 'https://t.me/' + MANAGER_TELEGRAM;
+    tg.style.display = 'block';
+  } else {
+    tg.style.display = 'none';
+  }
+});
+
+document.getElementById('copyOrder').addEventListener('click', function () {
+  var text = document.getElementById('orderText').textContent;
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast('Скопировано'); }, function () { fallback(); toast('Скопировано'); });
+  } else { fallback(); toast('Скопировано'); }
+});
+
+document.getElementById('newOrder').addEventListener('click', function () {
+  cart = {}; skinCart = []; saveCart(); saveSkins(); renderGrid(); renderSkins(); renderBar(); renderCart();
+  document.getElementById('playerId').value = '';
+  document.getElementById('contact').value = '';
+  document.getElementById('comment').value = '';
+  document.getElementById('doneView').classList.add('hidden');
+  document.getElementById('cartView').classList.remove('hidden');
+  openSheet(true);
+});
+
+var deferredPrompt = null;
+var installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.add('show');
+});
+installBtn.addEventListener('click', function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBtn.classList.remove('show'); });
+});
+window.addEventListener('appinstalled', function () { installBtn.classList.remove('show'); });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+
+function updatePayInfo() {
+  var pay = document.querySelector('input[name="pay"]:checked');
+  var v = pay ? pay.value : 'СБП';
+  document.getElementById('payInfo').textContent = PAY_TEXT[v] || '';
+  document.getElementById('payPhone').textContent = PAY_PHONE;
+  document.getElementById('paySbp').textContent = PAY_SBP;
+  document.getElementById('payName').textContent = PAY_NAME;
+}
+var payInputs = document.querySelectorAll('input[name="pay"]');
+for (var i = 0; i < payInputs.length; i++) payInputs[i].addEventListener('change', updatePayInfo);
+updatePayInfo();
+
+var SKINS = [
+  { id: 'sk-fal', name: 'FN FAL «Christmas Symbol»', coll: 'Winter Fun 2022', rar: 'Epic', img: 'skins/fn-fal-christmas-symbol.png' },
+  { id: 'sk-val', name: 'VAL «Night City»', coll: 'Night City', rar: 'Epic', img: 'skins/val-night-city.png' },
+  { id: 'sk-tec9', name: 'TEC-9 «Night Slayer»', coll: 'Night Slayer', rar: 'Epic', img: 'skins/tec9-night-slayer.png' },
+  { id: 'sk-pistol', name: 'Pistol «Sunstroke»', coll: 'Sunstroke', rar: 'Epic', img: 'skins/pistol-sunstroke.png' }
+];
+var skinCart = [];
+try { skinCart = JSON.parse(localStorage.getItem('s2gold_skins') || '[]') || []; } catch (e) { skinCart = []; }
+
+function saveSkins() {
+  try { localStorage.setItem('s2gold_skins', JSON.stringify(skinCart)); } catch (e) {}
+}
+function renderSkins() {
+  var box = document.getElementById('skins');
+  if (!box) return;
+  box.innerHTML = '';
+  SKINS.forEach(function (s) {
+    var added = skinCart.indexOf(s.id) >= 0;
+    var el = document.createElement('div');
+    el.className = 'skin';
+    el.innerHTML = '<div class="skin-img"><img src="' + s.img + '" alt="' + s.name + '" loading="lazy"></div>' +
+      '<div class="skin-meta"><span class="rar">' + s.rar + '</span><span class="skin-coll">' + s.coll + '</span></div>' +
+      '<div class="skin-name">' + s.name + '</div>' +
+      '<button type="button" class="add-btn' + (added ? ' in-cart' : '') + '">' + (added ? 'В заявке' : 'Выбрать скин') + '</button>';
+    el.querySelector('.add-btn').addEventListener('click', function () {
+      if (skinCart.indexOf(s.id) >= 0) { toast('Скин уже в заявке'); return; }
+      skinCart.push(s.id);
+      saveSkins();
+      renderSkins();
+      document.getElementById('cartbar').classList.add('show');
+      document.getElementById('cartCount').textContent = totalCount() + skinCart.length;
+      toast('Скин добавлен: ' + s.name);
+    });
+    box.appendChild(el);
+  });
+}
+
+var WHEEL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+var WCOLS = ['#e11d48','#f97316','#eab308','#22c55e','#14b8a6','#3b82f6','#8b5cf6','#ec4899','#ef4444','#0ea5e9'];
+var wheelRot = 0;
+var freeGold = 0;
+try { freeGold = parseInt(localStorage.getItem('s2gold_free') || '0', 10) || 0; } catch (e) { freeGold = 0; }
+
+function drawWheel() {
+  var c = document.getElementById('wheel');
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  var R = 240, cx = R, cy = R;
+  ctx.clearRect(0, 0, 480, 480);
+  for (var i = 0; i < WHEEL.length; i++) {
+    var a0 = (i / WHEEL.length) * Math.PI * 2 - Math.PI / 2;
+    var a1 = ((i + 1) / WHEEL.length) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R - 12, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = WCOLS[i % WCOLS.length];
+    ctx.fill();
+    ctx.strokeStyle = '#0a1124';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((a0 + a1) / 2 + Math.PI / 2);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 40px Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(WHEEL[i]), 0, -(R - 52));
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a1124';
+  ctx.fill();
+  ctx.strokeStyle = '#f5c542';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+}
+
+function spinWheel() {
+  var btn = document.getElementById('spinBtn');
+  if (!btn) return;
+  btn.disabled = true;
+  var idx = Math.floor(Math.random() * WHEEL.length);
+  var seg = 360 / WHEEL.length;
+  var need = 360 * 5 + (360 - (idx * seg + seg / 2));
+  wheelRot += need - (wheelRot % 360);
+  document.getElementById('wheel').style.transform = 'rotate(' + wheelRot + 'deg)';
+  setTimeout(function () {
+    freeGold += WHEEL[idx];
+    try { localStorage.setItem('s2gold_free', String(freeGold)); } catch (e) {}
+    document.getElementById('roulResult').textContent = '❄ Выпало: ' + WHEEL[idx] + ' золота бесплатно!';
+    document.getElementById('freeGoldTotal').textContent = freeGold;
+    btn.disabled = false;
+  }, 3400);
+}
+
+var BASE_REVIEWS = [
+  { name: 'Артём', stars: 5, text: 'Заказал 1000 золота, зачислили за 5 минут. Схема через СБП работает.', date: '22.12.2026' },
+  { name: 'Кирилл', stars: 5, text: 'Брал скин FN FAL, всё честно, менеджер ответил сразу.', date: '21.12.2026' },
+  { name: 'Никита', stars: 4, text: 'Рулетка зашла — выбил 8 золота бесплатно.', date: '20.12.2026' }
+];
+var userReviews = [];
+try { userReviews = JSON.parse(localStorage.getItem('s2gold_reviews') || '[]') || []; } catch (e) { userReviews = []; }
+
+function renderReviews() {
+  var box = document.getElementById('reviews');
+  if (!box) return;
+  box.innerHTML = '';
+  var all = userReviews.concat(BASE_REVIEWS);
+  all.forEach(function (r) {
+    var el = document.createElement('div');
+    el.className = 'review';
+    var st = '';
+    for (var i = 0; i < 5; i++) st += i < r.stars ? '★' : '☆';
+    el.innerHTML = '<div class="review-head"><b>' + r.name + '</b><span class="stars">' + st + '</span></div>' +
+      '<p>' + r.text + '</p><div class="date">' + r.date + '</div>';
+    box.appendChild(el);
+  });
+}
+
+function addReview() {
+  var name = document.getElementById('revName').value.trim() || 'Гость';
+  var text = document.getElementById('revText').value.trim();
+  if (!text) { toast('Напиши отзыв'); return; }
+  var rate = document.querySelector('input[name="rate"]:checked');
+  var d = new Date();
+  var date = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+  userReviews.unshift({ name: name, stars: rate ? parseInt(rate.value, 10) : 5, text: text, date: date });
+  try { localStorage.setItem('s2gold_reviews', JSON.stringify(userReviews)); } catch (e) {}
+  document.getElementById('revName').value = '';
+  document.getElementById('revText').value = '';
+  renderReviews();
+  toast('Спасибо за отзыв!');
+}
+
+function startSnow() {
+  var c = document.getElementById('snow');
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  var flakes = [];
+  var n = 70;
+  function size() { c.width = window.innerWidth; c.height = window.innerHeight; }
+  size();
+  window.addEventListener('resize', size);
+  for (var i = 0; i < n; i++) {
+    flakes.push({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.4, s: 0.4 + Math.random() * 1.1, d: Math.random() * 2 });
+  }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  function loop() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      f.y += f.s;
+      f.x += Math.sin((f.y + f.d) * 0.01) * 0.6;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+renderGrid(); renderBar(); renderSkins(); drawWheel(); renderReviews(); startSnow();
+var spinBtn = document.getElementById('spinBtn');
+if (spinBtn) spinBtn.addEventListener('click', spinWheel);
+var addReviewBtn = document.getElementById('addReview');
+if (addReviewBtn) addReviewBtn.addEventListener('click', addReview);
+</script>
+</body>
+</html>
