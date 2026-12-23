@@ -78,7 +78,10 @@ h2.sec{font-size:20px;margin:30px 0 6px;font-weight:800}
   background:var(--orange);color:#180d02;padding:3px 8px;border-radius:6px}
 .badge.gold{background:var(--gold);color:#1d1602}
 .gold-ico{display:flex;align-items:center;gap:8px}
+img.coin{width:32px;height:32px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 .coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,var(--gold) 55%,#b8860b);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.pack .buy-bal-btn{width:100%;background:#26262f;border:1px solid var(--line);color:var(--gold);border-radius:10px;padding:9px;font-weight:800;font-size:12px}
+.pack .buy-bal-btn:disabled{opacity:.45}
 .gold-ico b{font-size:20px;font-weight:800;letter-spacing:-.3px}
 .gold-ico span{font-size:12px;color:var(--muted)}
 .bonus{font-size:12px;color:var(--ok);font-weight:700}
@@ -287,7 +290,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <span class="mark">S2</span>
+      <span class="mark"><img src="icons/gold-coin.png" alt="GOLD2" style="width:100%;height:100%;object-fit:contain;border-radius:50%"></span>
       <span>GOLD2<small>ЗОЛОТО STANDOFF 2</small></span>
     </div>
     <button id="installBtn" type="button">⬇ Установить</button>
@@ -327,6 +330,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
   </div>
 
   <h2 class="sec">Отзывы</h2>
+  <p class="sec-note">Общие отзывы: их видят все посетители сайта. Ваш отзыв сохраняется сразу и не пропадает.</p>
   <div class="reviews" id="reviews"></div>
   <div class="review-form">
     <input type="text" id="revName" placeholder="Имя" autocomplete="off">
@@ -367,8 +371,8 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-cases">
   <h2 class="sec">Кейсы</h2>
-  <p class="sec-note">Кейсы открываются только за деньги с баланса. Пополни баланс или активируй промокод — и покупай кейс. Демо-экономика: баланс и инвентарь хранятся только в этом браузере.</p>
-  <div class="balance-chip">Баланс: <b id="caseBalance">0 ₽</b></div>
+  <p class="sec-note">Кейсы открываются бесплатно — за бонусные баллы (Б), а не за рубли. Баллы начисляются при покупке золота (1 ₽ = 1 Б). Скины из кейсов можно использовать в апгрейде или продать за баллы; вывести баллы деньгами нельзя.</p>
+  <div class="balance-chip">Баланс: <b id="caseBalance">0 ₽</b> · Бонусные баллы: <b id="caseBonus">0 Б</b></div>
   <div class="profile-card" style="margin-bottom:12px">
     <b>Пополнение баланса</b>
     <p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Курс: 1 ₽ = 1 ₽ на балансе. Деньги зачисляются только после оплаты переводом или через менеджера — просто так баланс не пополняется.</p>
@@ -408,8 +412,8 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-upgrade">
   <h2 class="sec">Апгрейд скинов</h2>
-  <p class="sec-note">Выбери скин (из инвентаря или любой из каталога) и цель подороже. Шанс = цена твоего скина / цена цели. При успехе скин меняется на целевой, при провале — сгорает. Скин из каталога выбирается сразу, без покупки.</p>
-  <div class="balance-chip">Баланс: <b id="upgradeBalance">0 ₽</b></div>
+  <p class="sec-note">Выбери скин (из инвентаря или любой из каталога) и цель подороже. Шанс = цена твоего скина / цена цели. Цены скинов указаны в бонусных баллах (Б), а не в рублях. При успехе скин меняется на целевой, при провале — сгорает. Скин из каталога выбирается сразу, без покупки.</p>
+  <div class="balance-chip">Баланс: <b id="upgradeBalance">0 ₽</b> · Бонусные баллы: <b id="upgradeBonus">0 Б</b></div>
   <div class="up-stage">
     <div class="up-side" id="upLeft"><span class="up-side-cap">Твой скин</span><div id="upLeftBody"></div></div>
     <div class="up-wheel-wrap"><canvas id="upWheel" width="396" height="396" aria-label="Колесо шанса"></canvas></div>
@@ -428,17 +432,7 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-giveaways">
   <h2 class="sec">Розыгрыши</h2>
-  <p class="sec-note">Участвуй в готовых розыгрышах или создай свой. Это демо: заявки сохраняются локально, реальная выдача — через менеджера.</p>
-  <div class="gw-form">
-    <b>Создать свой розыгрыш</b>
-    <label class="field" for="gwTitle">Название розыгрыша</label>
-    <input type="text" id="gwTitle" placeholder="Например, Розыгрыш M4A1 «Tempest»" autocomplete="off">
-    <label class="field" for="gwPrize">Приз</label>
-    <select id="gwPrize"></select>
-    <label class="field" for="gwDate">До какого числа</label>
-    <input type="text" id="gwDate" placeholder="Например, 31.12.2026" autocomplete="off">
-    <button class="btn" id="gwCreate" type="button" style="width:100%;margin-top:8px">Создать розыгрыш</button>
-  </div>
+  <p class="sec-note">Розыгрыши создаются автоматически: ежедневные, недельные и месячные — новые появляются сами по расписанию. Создавать свои розыгрыши нельзя, участвовать может каждый (один раз за розыгрыш). Выдача призов — через менеджера.</p>
   <div class="gw-list" id="gwList"></div>
 </div>
 
@@ -451,9 +445,11 @@ body{padding-bottom:calc(150px + var(--safe-b))}
   <div class="profile-card">
     <div class="prof-head"><div class="avatar" id="profAvatar">И</div><div><b id="profName">Игрок</b><small id="profSub">Демо-профиль · данные только в этом браузере</small></div></div>
     <div class="stats-grid">
-      <div class="stat"><b id="stBalance">0 ₽</b>баланс</div>
-      <div class="stat"><b id="stWithdrawn">0 ₽</b>выведено</div>
-      <div class="stat"><b id="stUpgrade">0 ₽</b>заработано на апгрейде</div>
+      <div class="stat"><b id="stBalance">0 ₽</b>баланс (₽)</div>
+      <div class="stat"><b id="stBonus">0 Б</b>бонусные баллы</div>
+      <div class="stat"><b id="stGold">0</b>золота куплено</div>
+      <div class="stat"><b id="stWithdrawn">0 ₽</b>выведено (₽)</div>
+      <div class="stat"><b id="stUpgrade">0 Б</b>профит апгрейда (Б)</div>
       <div class="stat"><b id="stCases">0</b>открыто кейсов</div>
     </div>
   </div>
@@ -462,10 +458,11 @@ body{padding-bottom:calc(150px + var(--safe-b))}
     <label class="field" for="wdAmount">Сумма, ₽</label>
     <input type="text" id="wdAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
     <button class="btn" id="wdBtn" type="button" style="width:100%;margin-top:10px">Вывести</button>
-    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Вывод — согласуется с менеджером. Пополнение и промокод — во вкладке «Кейсы».</p>
+    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Вывод — только с рублёвого баланса, согласуется с менеджером. Бонусные баллы (Б) — внутренние баллы за покупку золота: ими открывают кейсы, их нельзя вывести деньгами. Пополнение и промокод — во вкладке «Кейсы».</p>
   </div>
   <div class="profile-card">
     <b>Инвентарь</b>
+    <p style="color:var(--muted);font-size:11px;margin:4px 0 0">Скины в ценах указаны в бонусных баллах (Б). Их можно использовать в апгрейде или продать за баллы.</p>
     <div class="inv-list" id="invList"></div>
   </div>
   <div class="profile-card">
@@ -575,7 +572,20 @@ function saveCart() {
   try { localStorage.setItem('s2gold_cart', JSON.stringify(cart)); } catch (e) {}
 }
 function fmt(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+function fmtPts(n) { return n.toLocaleString('ru-RU') + ' Б'; }
 function packById(id) { for (var i = 0; i < PACKS.length; i++) if (PACKS[i].id === id) return PACKS[i]; return null; }
+function packPoints(p) { return Math.round(p.price * 1); }
+function buyPackWithBalance(p) {
+  if (profile.balance < p.price) { toast('Недостаточно рублей на балансе — пополни через менеджера'); return; }
+  var pts = packPoints(p);
+  var gold = p.gold + p.bonus;
+  profile.balance -= p.price;
+  profile.gold = (profile.gold || 0) + gold;
+  profile.bonus = (profile.bonus || 0) + pts;
+  addHist('Покупка золота: +' + gold + ' золота, +' + fmtPts(pts) + ' бонусов (списано ' + fmt(p.price) + ')');
+  saveProfile(); renderGrid(); renderBalances(); renderProfile(); renderCases(); renderUpgrade();
+  toast('Куплено: ' + gold + ' золота и +' + fmtPts(pts) + ' бонусов');
+}
 function totalCount() { var n = 0; for (var k in cart) n += cart[k]; return n; }
 function totalSum() { var s = 0; for (var k in cart) { var p = packById(k); if (p) s += p.price * cart[k]; } return s; }
 
@@ -588,16 +598,20 @@ function renderGrid() {
     el.className = 'pack' + (p.hot ? ' hot' : '');
     var badge = p.badge ? '<span class="badge' + (p.goldBadge ? ' gold' : '') + '">' + p.badge + '</span>' : '';
     var bonus = p.bonus > 0 ? '<div class="bonus">+' + p.bonus + ' бонусных</div>' : '';
+    var pts = packPoints(p);
     el.innerHTML = badge +
-      '<div class="gold-ico"><span class="coin"></span><b>' + p.gold.toLocaleString('ru-RU') + '</b><span>золота</span></div>' +
+      '<div class="gold-ico"><img class="coin" src="icons/gold-coin.png" alt=""><b>' + p.gold.toLocaleString('ru-RU') + '</b><span>золота</span></div>' +
       bonus +
       '<div class="price-row"><span class="price">' + fmt(p.price) + '</span><span class="per">' + (p.price / p.gold).toFixed(2) + ' ₽/шт</span></div>' +
-      '<button type="button" class="add-btn' + (inCart ? ' in-cart' : '') + '">' + (inCart ? 'В корзине: ' + cart[p.id] : 'Добавить') + '</button>';
+      '<div class="bonus" style="color:var(--gold)">Кэшбэк баллами: +' + pts.toLocaleString('ru-RU') + ' Б</div>' +
+      '<button type="button" class="add-btn' + (inCart ? ' in-cart' : '') + '">' + (inCart ? 'В корзине: ' + cart[p.id] : 'Добавить') + '</button>' +
+      '<button type="button" class="buy-bal-btn"' + (profile.balance < p.price ? ' disabled' : '') + '>Купить за баланс · ' + fmt(p.price) + '</button>';
     el.querySelector('.add-btn').addEventListener('click', function () {
       cart[p.id] = (cart[p.id] || 0) + 1;
       saveCart(); renderGrid(); renderBar(); renderCart();
       toast('Добавлено: ' + p.gold + ' золота');
     });
+    el.querySelector('.buy-bal-btn').addEventListener('click', function () { buyPackWithBalance(p); });
     grid.appendChild(el);
   });
 }
@@ -895,13 +909,45 @@ function spinWheel() {
 }
 
 var BASE_REVIEWS = [
-  { name: 'Артём', stars: 5, text: 'Заказал 1000 золота, зачислили за 5 минут. Схема через СБП работает.', date: '22.12.2026' },
-  { name: 'Кирилл', stars: 5, text: 'Брал скин FN FAL, всё честно, менеджер ответил сразу.', date: '21.12.2026' },
-  { name: 'Никита', stars: 4, text: 'Рулетка зашла — выбил 8 золота бесплатно.', date: '20.12.2026' }
+  { id: 'base-1', name: 'Артём', stars: 5, text: 'Заказал 1000 золота, зачислили за 5 минут. Схема через СБП работает.', date: '22.12.2026' },
+  { id: 'base-2', name: 'Кирилл', stars: 5, text: 'Брал скин FN FAL, всё честно, менеджер ответил сразу.', date: '21.12.2026' },
+  { id: 'base-3', name: 'Никита', stars: 4, text: 'Рулетка зашла — выбил 8 золота бесплатно.', date: '20.12.2026' }
 ];
+var REVIEWS_API = 'https://textdb.online/';
+var REVIEWS_KEY = 'gold2-reviews-shared-7f3a91';
 var userReviews = [];
 try { userReviews = JSON.parse(localStorage.getItem('s2gold_reviews') || '[]') || []; } catch (e) { userReviews = []; }
-
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function cleanReview(r) {
+  if (!r || typeof r !== 'object' || !r.text) return null;
+  var stars = parseInt(r.stars, 10);
+  if (!stars || stars < 1) stars = 5;
+  if (stars > 5) stars = 5;
+  return {
+    id: String(r.id || ('r-' + hashStr(String(r.name || '') + String(r.date || '') + String(r.text)) + '-' + String(r.text).length)),
+    name: String(r.name || 'Гость').slice(0, 30),
+    stars: stars,
+    text: String(r.text).slice(0, 400),
+    date: String(r.date || ''),
+    ts: parseInt(r.ts, 10) || 0
+  };
+}
+function mergeReviews(localList, remoteList) {
+  var map = {};
+  var all = (remoteList || []).concat(localList || []);
+  for (var i = 0; i < all.length; i++) {
+    var r = cleanReview(all[i]);
+    if (!r) continue;
+    if (!map[r.id] || r.ts > map[r.id].ts) map[r.id] = r;
+  }
+  return Object.keys(map).map(function (k) { return map[k]; })
+    .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 40);
+}
+function saveReviewsLocal() { try { localStorage.setItem('s2gold_reviews', JSON.stringify(userReviews)); } catch (e) {} }
 function renderReviews() {
   var box = document.getElementById('reviews');
   if (!box) return;
@@ -912,25 +958,55 @@ function renderReviews() {
     el.className = 'review';
     var st = '';
     for (var i = 0; i < 5; i++) st += i < r.stars ? '★' : '☆';
-    el.innerHTML = '<div class="review-head"><b>' + r.name + '</b><span class="stars">' + st + '</span></div>' +
-      '<p>' + r.text + '</p><div class="date">' + r.date + '</div>';
+    el.innerHTML = '<div class="review-head"><b>' + escHtml(r.name) + '</b><span class="stars">' + st + '</span></div>' +
+      '<p>' + escHtml(r.text) + '</p><div class="date">' + escHtml(r.date) + '</div>';
     box.appendChild(el);
   });
 }
-
+function fetchSharedReviews() {
+  fetch(REVIEWS_API + REVIEWS_KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+    var remote = [];
+    try { var j = JSON.parse(txt); if (Array.isArray(j)) remote = j; } catch (e) {}
+    if (!remote.length) return;
+    userReviews = mergeReviews(userReviews, remote);
+    saveReviewsLocal();
+    renderReviews();
+  }).catch(function () {});
+}
+function pushSharedReviews() {
+  fetch(REVIEWS_API + REVIEWS_KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+    var remote = [];
+    try { var j = JSON.parse(txt); if (Array.isArray(j)) remote = j; } catch (e) {}
+    var merged = mergeReviews(userReviews, remote);
+    userReviews = merged;
+    saveReviewsLocal();
+    renderReviews();
+    var body = 'key=' + encodeURIComponent(REVIEWS_KEY) + '&value=' + encodeURIComponent(JSON.stringify(merged));
+    return fetch(REVIEWS_API + 'update/?' + body + '&t=' + Date.now(), { method: 'GET' });
+  }).catch(function () { toast('Отзыв сохранён на устройстве — общий сервер сейчас недоступен'); });
+}
 function addReview() {
   var name = document.getElementById('revName').value.trim() || 'Гость';
   var text = document.getElementById('revText').value.trim();
   if (!text) { toast('Напиши отзыв'); return; }
   var rate = document.querySelector('input[name="rate"]:checked');
   var d = new Date();
-  var date = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
-  userReviews.unshift({ name: name, stars: rate ? parseInt(rate.value, 10) : 5, text: text, date: date });
-  try { localStorage.setItem('s2gold_reviews', JSON.stringify(userReviews)); } catch (e) {}
+  var item = cleanReview({
+    id: 'r' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    name: name,
+    stars: rate ? parseInt(rate.value, 10) : 5,
+    text: text,
+    date: fmtDate(d),
+    ts: Date.now()
+  });
+  userReviews.unshift(item);
+  saveReviewsLocal();
   document.getElementById('revName').value = '';
   document.getElementById('revText').value = '';
   renderReviews();
-  toast('Спасибо за отзыв!');
+  toast('Спасибо за отзыв! Он сохранился и виден на сайте');
+  pushSharedReviews();
+  setTimeout(fetchSharedReviews, 1500);
 }
 
 function startSnow() {
@@ -1049,7 +1125,7 @@ function pickWeighted(ids) {
 var PROF_KEY = 's2gold_profile';
 var PROF_VER = 2;
 function defaultProfile() {
-  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [], topupReq: '', auth: null };
+  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, bonus: 0, gold: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [], topupReq: '', auth: null };
 }
 var profile = defaultProfile();
 var savedProfile = null;
@@ -1073,8 +1149,12 @@ function addHist(txt) {
 function renderBalances() {
   var a = document.getElementById('caseBalance');
   var b = document.getElementById('upgradeBalance');
+  var c = document.getElementById('caseBonus');
+  var d = document.getElementById('upgradeBonus');
   if (a) a.textContent = fmt(profile.balance);
   if (b) b.textContent = fmt(profile.balance);
+  if (c) c.textContent = fmtPts(profile.bonus || 0);
+  if (d) d.textContent = fmtPts(profile.bonus || 0);
 }
 
 function renderCases() {
@@ -1089,9 +1169,9 @@ function renderCases() {
     });
     var el = document.createElement('div');
     el.className = 'case-card';
-    el.innerHTML = '<div><div class="cn">' + c.name + '</div><div class="cd">Скины от ' + fmt(min) + ' до ' + fmt(max) + '</div></div>' +
+    el.innerHTML = '<div><div class="cn">' + c.name + '</div><div class="cd">Скины от ' + fmtPts(min) + ' до ' + fmtPts(max) + '</div></div>' +
       '<div class="case-pool">' + c.items.map(function (id) { var s = poolById(id); return '<span class="pm">' + s.name + '</span>'; }).join('') + '</div>' +
-      '<button type="button" class="case-open">Открыть за ' + fmt(c.price) + '</button>';
+      '<button type="button" class="case-open">Открыть за ' + fmtPts(c.price) + ' (баллы)</button>';
     el.querySelector('.case-open').addEventListener('click', function () { openCase(c.id); });
     box.appendChild(el);
   });
@@ -1103,9 +1183,9 @@ function openCase(cid) {
   if (caseBusy) return;
   var c = caseById(cid);
   if (!c) return;
-  if (profile.balance < c.price) { toast('Недостаточно баланса — пополни в разделе «Кейсы»'); return; }
+  if ((profile.bonus || 0) < c.price) { toast('Недостаточно бонусных баллов — купи золото, чтобы получить баллы'); return; }
   caseBusy = true;
-  profile.balance -= c.price;
+  profile.bonus -= c.price;
   saveProfile(); renderBalances(); renderProfile();
   var winId = pickWeighted(c.items);
   var win = poolById(winId);
@@ -1139,9 +1219,9 @@ function openCase(cid) {
     caseBusy = false;
     profile.inventory.push(win.id);
     profile.casesOpened++;
-    addHist('Кейс «' + c.name + '»: выпал ' + win.name + ' (' + fmt(win.price) + ')');
+    addHist('Кейс «' + c.name + '»: выпал ' + win.name + ' (' + fmtPts(win.price) + ')');
     saveProfile();
-    document.getElementById('caseResult').textContent = '🎉 Выпал: ' + win.name + ' — ' + fmt(win.price);
+    document.getElementById('caseResult').textContent = '🎉 Выпал: ' + win.name + ' — ' + fmtPts(win.price);
     renderProfile(); renderBalances(); renderUpgrade();
   }, 3400);
 }
@@ -1164,14 +1244,14 @@ function renderUpgrade() {
     g1.label = 'Инвентарь';
     inv.forEach(function (id, idx) {
       var s = poolById(id);
-      if (s) g1.appendChild(new Option(s.name + ' — ' + fmt(s.price), String(idx)));
+      if (s) g1.appendChild(new Option(s.name + ' — ' + fmtPts(s.price), String(idx)));
     });
     src.appendChild(g1);
   }
   var g2 = document.createElement('optgroup');
   g2.label = 'Каталог (сразу, без покупки)';
   POOL.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (s) {
-    g2.appendChild(new Option(s.name + ' — ' + fmt(s.price), 'pool:' + s.id));
+    g2.appendChild(new Option(s.name + ' — ' + fmtPts(s.price), 'pool:' + s.id));
   });
   src.appendChild(g2);
   if (prevSrc) src.value = prevSrc;
@@ -1180,7 +1260,7 @@ function renderUpgrade() {
   var prevTgt = tgt.value;
   tgt.innerHTML = '';
   var list = POOL.filter(function (s) { return !item || s.price > item.price; }).sort(function (a, b) { return a.price - b.price; });
-  list.forEach(function (s) { tgt.appendChild(new Option(s.name + ' — ' + fmt(s.price), s.id)); });
+  list.forEach(function (s) { tgt.appendChild(new Option(s.name + ' — ' + fmtPts(s.price), s.id)); });
   if (prevTgt) tgt.value = prevTgt;
   updateChance();
 }
@@ -1192,7 +1272,7 @@ function upChancePct(item, target) {
 function upSideHtml(s) {
   if (!s) return '<span class="art-txt">—</span>';
   var top = s.img ? '<img src="' + s.img + '" alt="">' : '';
-  return top + '<b>' + s.name + '</b><small>' + fmt(s.price) + '</small>';
+  return top + '<b>' + s.name + '</b><small>' + fmtPts(s.price) + '</small>';
 }
 function drawUpWheel(angleDeg, pct) {
   var c = document.getElementById('upWheel');
@@ -1247,7 +1327,7 @@ function updateChance() {
     return;
   }
   var chance = upChancePct(itemSkin, targetSkin);
-  out.textContent = 'Шанс успеха: ' + chance + '% (' + fmt(itemSkin.price) + ' → ' + fmt(targetSkin.price) + ')';
+  out.textContent = 'Шанс успеха: ' + chance + '% (' + fmtPts(itemSkin.price) + ' → ' + fmtPts(targetSkin.price) + ')';
   if (!upSpin.busy) { upSpin.angle = 0; drawUpWheel(0, chance); }
 }
 function doUpgrade() {
@@ -1292,16 +1372,16 @@ function doUpgrade() {
       profile.inventory.push(target.id);
       var profit = target.price - item.price;
       profile.upgradeProfit += profit;
-      addHist('Апгрейд: ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')');
+      addHist('Апгрейд: ' + item.name + ' → ' + target.name + ' (+' + fmtPts(profit) + ')');
       saveProfile();
-      res.textContent = '🎉 Стрелка в зелёном — успех! ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')';
+      res.textContent = '🎉 Стрелка в зелёном — успех! ' + item.name + ' → ' + target.name + ' (+' + fmtPts(profit) + ')';
       res.style.color = 'var(--ok)';
       toast('Апгрейд успешен!');
     } else {
       if (!fromPool) {
         profile.inventory.splice(idx, 1);
         profile.upgradeProfit -= item.price;
-        addHist('Апгрейд провален: ' + item.name + ' (-' + fmt(item.price) + ')');
+        addHist('Апгрейд провален: ' + item.name + ' (-' + fmtPts(item.price) + ')');
         saveProfile();
         res.textContent = 'Стрелка в чёрном — не повезло: ' + item.name + ' сгорел.';
       } else {
@@ -1315,39 +1395,49 @@ function doUpgrade() {
   requestAnimationFrame(frame);
 }
 
-var GIVEAWAYS = [
-  { id: 'gw1', title: 'Розыгрыш 5 000 золота', sub: '3 победителя · до 25.12.2026', members: 128 },
-  { id: 'gw2', title: 'M4A1 «Tempest» (Syndicate)', sub: '1 победитель · до 24.12.2026', members: 64 },
-  { id: 'gw3', title: 'FN FAL «Christmas Symbol»', sub: '2 победителя · до 27.12.2026', members: 41 },
-  { id: 'gw4', title: 'Ежедневный розыгрыш 300 ₽ на баланс', sub: '5 победителей · каждый день', members: 213 }
-];
-function gwPrizeOptions() {
-  var sel = document.getElementById('gwPrize');
-  if (!sel) return;
-  sel.innerHTML = '';
-  POOL.forEach(function (s) { sel.appendChild(new Option(s.name + ' — ' + fmt(s.price), s.id)); });
+function fmtDate(d) {
+  return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+}
+function hashStr(s) {
+  var h = 0;
+  for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+function isoWeekKey(d) {
+  var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  var dn = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dn);
+  var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  var wk = Math.ceil((((t - y) / 86400000) + 1) / 7);
+  return t.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+}
+function autoGiveaways() {
+  var now = new Date();
+  var dayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  var weekKey = isoWeekKey(now);
+  var monthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  var tomorrow = new Date(now.getTime() + 86400000);
+  var weekEnd = new Date(now.getTime() + 7 * 86400000);
+  var monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  return [
+    { id: 'auto-daily100-' + dayKey, title: 'Ежедневный розыгрыш 100 Б', sub: 'Автоматический розыгрыш · 1 победитель · до ' + fmtDate(tomorrow), members: 40 + (hashStr(dayKey + 'a') % 90) },
+    { id: 'auto-daily500-' + dayKey, title: 'Ежедневный розыгрыш 500 Б', sub: 'Автоматический розыгрыш · 2 победителя · до ' + fmtDate(tomorrow), members: 55 + (hashStr(dayKey + 'b') % 110) },
+    { id: 'auto-week-' + weekKey, title: 'Недельный розыгрыш: M4A1 «Tempest»', sub: 'Автоматический розыгрыш · приз M4A1 «Tempest» (' + fmtPts(2600) + ') · 1 победитель · до ' + fmtDate(weekEnd), members: 90 + (hashStr(weekKey) % 140) },
+    { id: 'auto-month-' + monthKey, title: 'Розыгрыш месяца: Агент «Линкольн»', sub: 'Автоматический розыгрыш · приз Агент «Линкольн» (' + fmtPts(6500) + ') · 1 победитель · до ' + fmtDate(monthEnd), members: 200 + (hashStr(monthKey) % 200) }
+  ];
 }
 function renderGiveaways() {
   var box = document.getElementById('gwList');
   if (!box) return;
   box.innerHTML = '';
-  var all = (profile.myGiveaways || []).concat(GIVEAWAYS);
+  var all = autoGiveaways();
   all.forEach(function (g) {
-    var mine = g.mine === true;
     var joined = profile.joined.indexOf(g.id) >= 0;
     var el = document.createElement('div');
     el.className = 'gw-card';
-    el.innerHTML = '<div><b>' + g.title + (mine ? ' <span style="color:var(--orange);font-size:11px">· ваш</span>' : '') + '</b><small>' + g.sub + '</small><small>Участников: ' + (g.members + (joined ? 1 : 0)) + '</small></div>' +
-      (mine ? '<button type="button" class="gw-btn joined">Удалить</button>'
-            : '<button type="button" class="gw-btn' + (joined ? ' joined' : '') + '">' + (joined ? 'Вы участвуете ✓' : 'Участвовать') + '</button>');
+    el.innerHTML = '<div><b>' + g.title + ' <span style="color:var(--gold);font-size:11px">· авто</span></b><small>' + g.sub + '</small><small>Участников: ' + (g.members + (joined ? 1 : 0)) + '</small></div>' +
+      '<button type="button" class="gw-btn' + (joined ? ' joined' : '') + '">' + (joined ? 'Вы участвуете ✓' : 'Участвовать') + '</button>';
     el.querySelector('.gw-btn').addEventListener('click', function () {
-      if (mine) {
-        profile.myGiveaways = (profile.myGiveaways || []).filter(function (x) { return x.id !== g.id; });
-        addHist('Удалён розыгрыш: ' + g.title);
-        saveProfile(); renderGiveaways();
-        toast('Розыгрыш удалён');
-        return;
-      }
       if (profile.joined.indexOf(g.id) >= 0) { toast('Вы уже участвуете'); return; }
       profile.joined.push(g.id);
       addHist('Участие в розыгрыше: ' + g.title);
@@ -1357,28 +1447,6 @@ function renderGiveaways() {
     box.appendChild(el);
   });
 }
-document.getElementById('gwCreate').addEventListener('click', function () {
-  var title = document.getElementById('gwTitle').value.trim();
-  var prizeSel = document.getElementById('gwPrize');
-  var prize = prizeSel ? poolById(prizeSel.value) : null;
-  var date = document.getElementById('gwDate').value.trim();
-  if (!title) { toast('Напиши название розыгрыша'); return; }
-  if (!prize) { toast('Выбери приз'); return; }
-  if (!profile.myGiveaways) profile.myGiveaways = [];
-  profile.myGiveaways.unshift({
-    id: 'my' + Date.now(),
-    title: title,
-    sub: 'Приз: ' + prize.name + ' — ' + fmt(prize.price) + (date ? ' · до ' + date : ' · дата не указана') + ' · создатель: ' + (profile.nickname || 'Игрок'),
-    members: 1,
-    mine: true
-  });
-  addHist('Создан розыгрыш: ' + title);
-  saveProfile();
-  document.getElementById('gwTitle').value = '';
-  document.getElementById('gwDate').value = '';
-  renderGiveaways();
-  toast('Розыгрыш создан!');
-});
 
 var AUTH_PROVIDERS = { vk: 'ВКонтакте', google: 'Google' };
 var OAUTH = {
@@ -1513,8 +1581,12 @@ function renderProfile() {
   var sub = document.getElementById('profSub');
   if (sub) sub.textContent = profile.auth ? ('Вход через ' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + (profile.auth.real ? ' · подтверждён' : ' · локально')) : 'Демо-профиль · данные только в этом браузере';
   document.getElementById('stBalance').textContent = fmt(profile.balance);
+  var sb = document.getElementById('stBonus');
+  if (sb) sb.textContent = fmtPts(profile.bonus || 0);
+  var sg = document.getElementById('stGold');
+  if (sg) sg.textContent = (profile.gold || 0).toLocaleString('ru-RU');
   document.getElementById('stWithdrawn').textContent = fmt(profile.withdrawn);
-  document.getElementById('stUpgrade').textContent = fmt(profile.upgradeProfit);
+  document.getElementById('stUpgrade').textContent = fmtPts(profile.upgradeProfit);
   document.getElementById('stCases').textContent = profile.casesOpened;
   var inv = document.getElementById('invList');
   inv.innerHTML = '';
@@ -1524,11 +1596,11 @@ function renderProfile() {
     if (!s) return;
     var el = document.createElement('div');
     el.className = 'inv-item';
-    el.innerHTML = '<div><b>' + s.name + '</b><small>' + s.rar + ' · ' + fmt(s.price) + '</small></div><button type="button" class="sell-btn">Продать ' + fmt(s.price) + '</button>';
+    el.innerHTML = '<div><b>' + s.name + '</b><small>' + s.rar + ' · ' + fmtPts(s.price) + '</small></div><button type="button" class="sell-btn">Продать за ' + fmtPts(s.price) + '</button>';
     el.querySelector('.sell-btn').addEventListener('click', function () {
       profile.inventory.splice(idx, 1);
-      profile.balance += s.price;
-      addHist('Продажа: ' + s.name + ' (+' + fmt(s.price) + ')');
+      profile.bonus = (profile.bonus || 0) + s.price;
+      addHist('Продажа: ' + s.name + ' (+' + fmtPts(s.price) + ' на бонусы)');
       saveProfile(); renderProfile(); renderBalances(); renderUpgrade();
       toast('Продано: ' + s.name);
     });
@@ -1685,7 +1757,7 @@ if (tb) {
 }
 
 renderGrid(); renderBar(); renderSkins(); drawWheel(); renderReviews(); startSnow();
-gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances(); refreshTopupReq(); handleOAuthReturn();
+renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances(); refreshTopupReq(); handleOAuthReturn(); fetchSharedReviews();
 var spinBtn = document.getElementById('spinBtn');
 if (spinBtn) spinBtn.addEventListener('click', spinWheel);
 var addReviewBtn = document.getElementById('addReview');

@@ -1,10 +1,11 @@
-var CACHE = 'gold2-v9';
+var CACHE = 'gold2-v10';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/gold-coin.png',
   './skins/fn-fal-christmas-symbol.png',
   './skins/val-night-city.png',
   './skins/tec9-night-slayer.png',
@@ -29,6 +30,9 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var url;
+  try { url = new URL(event.request.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then(function (cached) {
       if (cached) return cached;
@@ -39,7 +43,8 @@ self.addEventListener('fetch', function (event) {
         }
         return resp;
       }).catch(function () {
-        return caches.match('./index.html');
+        if (event.request.mode === 'navigate') return caches.match('./index.html');
+        return new Response('', { status: 503, statusText: 'Offline' });
       });
     })
   );
