@@ -217,8 +217,8 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 .case-pool{display:flex;flex-wrap:wrap;gap:6px}
 .case-pool .pm{padding:3px 8px;border-radius:6px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
 .case-open{background:var(--orange);color:#170d02;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px}
-.case-overlay{position:fixed;inset:0;z-index:80;background:rgba(4,6,12,.9);display:flex;align-items:center;justify-content:center;padding:16px}
-.case-modal{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.case-panel{margin-top:16px}
+.case-modal{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
 .case-modal h3{margin:0 0 12px;font-size:18px}
 .case-window{position:relative;height:150px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#0b1020;margin-bottom:12px}
 .case-strip{display:flex;gap:8px;height:100%;align-items:center;padding:8px;will-change:transform}
@@ -360,6 +360,14 @@ body{padding-bottom:calc(150px + var(--safe-b))}
     <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Пополнение баланса (демо): сумма зачисляется сразу. Бесплатный бонус — только по промокоду.</p>
   </div>
   <div class="cases" id="casesList"></div>
+  <div class="case-panel hidden" id="casePanel">
+    <div class="case-modal">
+      <div class="sheet-head"><h3 id="caseTitle">Кейс</h3><button class="x" id="caseClose" type="button" aria-label="Закрыть">×</button></div>
+      <div class="case-window"><div class="case-strip" id="caseStrip"></div><div class="case-pointer"></div></div>
+      <div class="case-result" id="caseResult"></div>
+      <button class="btn" id="caseCloseBtn" type="button" style="width:100%">Закрыть</button>
+    </div>
+  </div>
 </div>
 
 <div class="wrap tabpage hidden" id="tab-upgrade">
@@ -484,15 +492,6 @@ body{padding-bottom:calc(150px + var(--safe-b))}
       <a id="tgLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;font-size:13px">Открыть Telegram менеджера</a>
       <button class="btn ghost" id="newOrder" type="button" style="width:100%;margin-top:10px">Новая заявка</button>
     </div>
-  </div>
-</div>
-
-<div class="case-overlay hidden" id="caseOverlay">
-  <div class="case-modal">
-    <h3 id="caseTitle">Кейс</h3>
-    <div class="case-window"><div class="case-strip" id="caseStrip"></div><div class="case-pointer"></div></div>
-    <div class="case-result" id="caseResult"></div>
-    <button class="btn" id="caseClose" type="button" style="width:100%">Закрыть</button>
   </div>
 </div>
 
@@ -1020,7 +1019,8 @@ function openCase(cid) {
   var win = poolById(winId);
   document.getElementById('caseTitle').textContent = c.name;
   document.getElementById('caseResult').textContent = '';
-  document.getElementById('caseOverlay').classList.remove('hidden');
+  document.getElementById('casePanel').classList.remove('hidden');
+  document.getElementById('casePanel').scrollIntoView({behavior:'smooth', block:'nearest'});
   var strip = document.getElementById('caseStrip');
   strip.innerHTML = '';
   var n = 36, winIdx = 28;
@@ -1284,10 +1284,11 @@ document.getElementById('promoBtn').addEventListener('click', function () {
 document.getElementById('upSource').addEventListener('change', renderUpgrade);
 document.getElementById('upTarget').addEventListener('change', updateChance);
 document.getElementById('upBtn').addEventListener('click', doUpgrade);
-document.getElementById('caseClose').addEventListener('click', function () {
-  if (caseBusy) { toast('Подожди, кейс открывается…'); return; }
-  document.getElementById('caseOverlay').classList.add('hidden');
-});
+function closeCasePanel() {
+  document.getElementById('casePanel').classList.add('hidden');
+}
+document.getElementById('caseClose').addEventListener('click', closeCasePanel);
+document.getElementById('caseCloseBtn').addEventListener('click', closeCasePanel);
 
 function switchTab(name) {
   ['shop', 'cases', 'upgrade', 'giveaways', 'profile'].forEach(function (t) {
