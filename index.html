@@ -1020,7 +1020,7 @@ function openCase(cid) {
   document.getElementById('caseTitle').textContent = c.name;
   document.getElementById('caseResult').textContent = '';
   document.getElementById('casePanel').classList.remove('hidden');
-  document.getElementById('casePanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  document.getElementById('casePanel').scrollIntoView({behavior:'smooth', block:'center'});
   var strip = document.getElementById('caseStrip');
   strip.innerHTML = '';
   var n = 36, winIdx = 28;
