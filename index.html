@@ -282,6 +282,16 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 .auth-vk{background:#0077ff;color:#fff}
 .auth-google{background:#fff;color:#1f1f1f}
 .auth-logout{background:#26262f;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700}
+.wd-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:12px}
+.wd-backdrop.show{display:flex}
+.wd-modal{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.wd-note{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted);margin:8px 0}
+.wd-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.wd-ch{background:#26262f;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 6px;font-weight:800;font-size:12px}
+.wd-ch.on{background:var(--orange);color:#170d02;border-color:var(--orange)}
+.wd-preview{max-width:100%;max-height:140px;border-radius:10px;margin-top:8px;display:block;border:1px solid var(--line)}
+.wd-summary{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;margin:10px 0}
+.wd-modal select,.wd-modal input[type="text"]{width:100%}
 </style>
 </head>
 <body>
@@ -448,17 +458,20 @@ body{padding-bottom:calc(150px + var(--safe-b))}
       <div class="stat"><b id="stBalance">0 ₽</b>баланс (₽)</div>
       <div class="stat"><b id="stBonus">0 Б</b>бонусные баллы</div>
       <div class="stat"><b id="stGold">0</b>золота куплено</div>
-      <div class="stat"><b id="stWithdrawn">0 ₽</b>выведено (₽)</div>
+      <div class="stat"><b id="stWithdrawn">0 Б</b>выведено (Б)</div>
       <div class="stat"><b id="stUpgrade">0 Б</b>профит апгрейда (Б)</div>
       <div class="stat"><b id="stCases">0</b>открыто кейсов</div>
     </div>
   </div>
   <div class="profile-card">
-    <b>Вывод средств</b>
-    <label class="field" for="wdAmount">Сумма, ₽</label>
-    <input type="text" id="wdAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
-    <button class="btn" id="wdBtn" type="button" style="width:100%;margin-top:10px">Вывести</button>
-    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Вывод — только с рублёвого баланса, согласуется с менеджером. Бонусные баллы (Б) — внутренние баллы за покупку золота: ими открывают кейсы, их нельзя вывести деньгами. Пополнение и промокод — во вкладке «Кейсы».</p>
+    <b>Вывод голды</b>
+    <p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Вывести можно только голду, заработанную на сайте (бонусные баллы Б): продажа скинов, апгрейд, розыгрыши. Рублёвый баланс не выводится. Чтобы получить голду, выстави свой скин на рынке Standoff 2 по цене, равной сумме вывода, и отправь менеджеру паттерн, наклейку и скриншот.</p>
+    <div class="balance-chip" style="margin-bottom:8px">Доступно к выводу: <b id="wdAvailInline">0 Б</b></div>
+    <button class="btn" id="wdOpenBtn" type="button" style="width:100%">Вывести голду</button>
+  </div>
+  <div class="profile-card">
+    <b>Заявки на вывод</b>
+    <div class="inv-list" id="wdList"></div>
   </div>
   <div class="profile-card">
     <b>Инвентарь</b>
@@ -536,6 +549,47 @@ body{padding-bottom:calc(150px + var(--safe-b))}
       <a id="vkLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:8px;font-size:13px">Написать во ВКонтакте</a>
       <a id="maxLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:8px;font-size:13px">Написать в MAX</a>
       <button class="btn ghost" id="newOrder" type="button" style="width:100%;margin-top:10px">Новая заявка</button>
+    </div>
+  </div>
+</div>
+
+<div class="wd-backdrop" id="wdBackdrop">
+  <div class="wd-modal" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
+    <div class="sheet-head"><h3 id="wdTitle">Вывод голды</h3><button class="x" id="wdClose" type="button" aria-label="Закрыть">×</button></div>
+    <div id="wdStep1">
+      <div class="wd-note">Выводится только голда, заработанная на сайте (бонусные баллы Б). Рублёвый баланс не выводится.<br><br>Что сделать: выстави свой скин на рынке Standoff 2 за цену в голде, равную сумме вывода. Укажи паттерн (pattern/float), наклейку (есть или нет) и прикрепи скриншот того, что выставил. Отправь заявку менеджеру в MAX, Telegram или ВКонтакте — после проверки получишь голду.</div>
+      <div class="balance-chip" style="margin-bottom:8px">Доступно к выводу: <b id="wdAvail">0 Б</b></div>
+      <label class="field" for="wdAmount">Сумма к выводу, Б</label>
+      <input type="text" id="wdAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
+      <label class="field" for="wdSkin">Какой скин выставить на рынок</label>
+      <select id="wdSkin"></select>
+      <label class="field" for="wdPattern">Паттерн (pattern / float) *</label>
+      <input type="text" id="wdPattern" placeholder="Например, Pattern #387, float 0.123" autocomplete="off">
+      <label class="field" for="wdSticker">Наклейка</label>
+      <select id="wdSticker">
+        <option value="Нет наклейки">Нет наклейки</option>
+        <option value="Есть наклейка">Есть наклейка</option>
+      </select>
+      <input type="text" id="wdStickerName" placeholder="Какая наклейка (если есть)" autocomplete="off" style="margin-top:6px">
+      <label class="field" for="wdShot">Скриншот того, что выставил *</label>
+      <input type="file" id="wdShot" accept="image/*">
+      <img class="wd-preview hidden" id="wdPreview" alt="Предпросмотр скриншота">
+      <label class="field">Куда отправить заявку (выбери аккаунт) *</label>
+      <div class="wd-channels">
+        <button type="button" class="wd-ch" data-ch="MAX">MAX</button>
+        <button type="button" class="wd-ch" data-ch="Telegram">Telegram</button>
+        <button type="button" class="wd-ch" data-ch="ВКонтакте">ВКонтакте</button>
+      </div>
+      <button class="btn" id="wdSubmit" type="button" style="width:100%;margin-top:12px">Отправить заявку на вывод</button>
+      <p style="color:var(--muted);font-size:11px;margin:8px 0 0">Сумма резервируется сразу и списывается с бонусных баллов. Скриншот сохраняется в заявке; менеджер проверит выставленный скин и переведёт голду.</p>
+    </div>
+    <div id="wdStep2" class="hidden">
+      <div class="wd-summary" id="wdSummary"></div>
+      <p style="font-size:13px;margin:8px 0">Заявка создана. Отправь скриншот и текст заявки менеджеру:</p>
+      <a class="btn" id="wdGoLink" href="#" target="_blank" rel="noopener" style="width:100%;display:block;text-align:center;margin-top:8px">Перейти в выбранный аккаунт</a>
+      <button class="btn ghost" id="wdCopy" type="button" style="width:100%;margin-top:8px">Скопировать текст заявки</button>
+      <p style="color:var(--muted);font-size:11px;margin:8px 0 0" id="wdGoHint"></p>
+      <button class="btn ghost" id="wdDone" type="button" style="width:100%;margin-top:8px">Закрыть</button>
     </div>
   </div>
 </div>
@@ -1125,7 +1179,7 @@ function pickWeighted(ids) {
 var PROF_KEY = 's2gold_profile';
 var PROF_VER = 2;
 function defaultProfile() {
-  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, bonus: 0, gold: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [], topupReq: '', auth: null };
+  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, bonus: 0, gold: 0, withdrawn: 0, withdrawnPts: 0, withdrawals: [], upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [], topupReq: '', auth: null };
 }
 var profile = defaultProfile();
 var savedProfile = null;
@@ -1155,6 +1209,10 @@ function renderBalances() {
   if (b) b.textContent = fmt(profile.balance);
   if (c) c.textContent = fmtPts(profile.bonus || 0);
   if (d) d.textContent = fmtPts(profile.bonus || 0);
+  var e1 = document.getElementById('wdAvail');
+  if (e1) e1.textContent = fmtPts(profile.bonus || 0);
+  var e2 = document.getElementById('wdAvailInline');
+  if (e2) e2.textContent = fmtPts(profile.bonus || 0);
 }
 
 function renderCases() {
@@ -1585,9 +1643,10 @@ function renderProfile() {
   if (sb) sb.textContent = fmtPts(profile.bonus || 0);
   var sg = document.getElementById('stGold');
   if (sg) sg.textContent = (profile.gold || 0).toLocaleString('ru-RU');
-  document.getElementById('stWithdrawn').textContent = fmt(profile.withdrawn);
+  document.getElementById('stWithdrawn').textContent = fmtPts(profile.withdrawnPts || 0);
   document.getElementById('stUpgrade').textContent = fmtPts(profile.upgradeProfit);
   document.getElementById('stCases').textContent = profile.casesOpened;
+  renderWithdrawals();
   var inv = document.getElementById('invList');
   inv.innerHTML = '';
   if (!profile.inventory.length) inv.innerHTML = '<p style="color:var(--muted);font-size:13px;margin:4px 0">Пока пусто — открой кейс.</p>';
@@ -1616,17 +1675,191 @@ function renderProfile() {
   });
 }
 
-document.getElementById('wdBtn').addEventListener('click', function () {
+var wdChannel = '';
+var wdShotData = '';
+function channelLink(ch) {
+  if (ch === 'Telegram') return MANAGER_TELEGRAM ? ('https://t.me/' + MANAGER_TELEGRAM) : '';
+  if (ch === 'ВКонтакте') return MANAGER_VK || '';
+  if (ch === 'MAX') return MANAGER_MAX || '';
+  return '';
+}
+function channelHome(ch) {
+  if (ch === 'Telegram') return 'https://t.me/';
+  if (ch === 'ВКонтакте') return 'https://vk.com/';
+  if (ch === 'MAX') return 'https://max.ru/';
+  return '#';
+}
+function renderWithdrawals() {
+  var box = document.getElementById('wdList');
+  if (!box) return;
+  box.innerHTML = '';
+  var list = profile.withdrawals || [];
+  if (!list.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13px;margin:4px 0">Заявок на вывод пока нет.</p>'; return; }
+  list.forEach(function (w) {
+    var el = document.createElement('div');
+    el.className = 'inv-item';
+    el.innerHTML = '<div><b>' + escHtml(w.skinName || '') + ' · ' + fmtPts(w.amount || 0) + '</b>' +
+      '<small>Паттерн: ' + escHtml(w.pattern || '') + ' · ' + escHtml(w.sticker || '') + '</small>' +
+      '<small>' + escHtml(w.date || '') + ' · ' + escHtml(w.channel || '') + ' · ' + escHtml(w.status || '') + '</small></div>' +
+      (w.shot ? '<img src="' + w.shot + '" alt="Скриншот" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">' : '');
+    box.appendChild(el);
+  });
+}
+function fillWdSkins() {
+  var sel = document.getElementById('wdSkin');
+  if (!sel) return;
+  var prev = sel.value;
+  sel.innerHTML = '';
+  POOL.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (s) {
+    sel.appendChild(new Option(s.name + ' — ' + fmtPts(s.price), s.id));
+  });
+  if (prev) sel.value = prev;
+  if (!sel.value) {
+    var raw = parseInt(String(document.getElementById('wdAmount').value || '').replace(/[^0-9]/g, ''), 10) || 0;
+    var list = POOL.slice().sort(function (a, b) { return a.price - b.price; });
+    var pick = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].price >= raw) { pick = list[i]; break; } }
+    if (!pick) pick = list[list.length - 1];
+    if (pick) sel.value = pick.id;
+  }
+}
+function openWithdraw() {
+  fillWdSkins();
+  var av = fmtPts(profile.bonus || 0);
+  var a = document.getElementById('wdAvail'); if (a) a.textContent = av;
+  var b = document.getElementById('wdAvailInline'); if (b) b.textContent = av;
+  document.getElementById('wdStep1').classList.remove('hidden');
+  document.getElementById('wdStep2').classList.add('hidden');
+  document.getElementById('wdBackdrop').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeWithdraw() {
+  document.getElementById('wdBackdrop').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('wdOpenBtn').addEventListener('click', openWithdraw);
+document.getElementById('wdClose').addEventListener('click', closeWithdraw);
+document.getElementById('wdDone').addEventListener('click', closeWithdraw);
+document.getElementById('wdBackdrop').addEventListener('click', function (e) { if (e.target === this) closeWithdraw(); });
+var wdChBtns = document.querySelectorAll('#wdBackdrop .wd-ch');
+for (var wi = 0; wi < wdChBtns.length; wi++) {
+  wdChBtns[wi].addEventListener('click', function () {
+    wdChannel = this.getAttribute('data-ch');
+    for (var j = 0; j < wdChBtns.length; j++) wdChBtns[j].classList.toggle('on', wdChBtns[j] === this);
+  });
+}
+document.getElementById('wdShot').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) { wdShotData = ''; document.getElementById('wdPreview').classList.add('hidden'); return; }
+  if (!/^image\//.test(f.type)) { toast('Прикрепи картинку (скриншот)'); this.value = ''; wdShotData = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 900;
+      var k = Math.min(1, max / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * k));
+      cv.height = Math.max(1, Math.round(img.height * k));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      try { wdShotData = cv.toDataURL('image/jpeg', 0.72); } catch (e) { wdShotData = String(reader.result || ''); }
+      var prev = document.getElementById('wdPreview');
+      prev.src = wdShotData;
+      prev.classList.remove('hidden');
+    };
+    img.onerror = function () {
+      wdShotData = String(reader.result || '');
+      var prev = document.getElementById('wdPreview');
+      prev.src = wdShotData;
+      prev.classList.remove('hidden');
+    };
+    img.src = String(reader.result);
+  };
+  reader.readAsDataURL(f);
+});
+document.getElementById('wdSubmit').addEventListener('click', function () {
   var raw = String(document.getElementById('wdAmount').value).replace(/[^0-9]/g, '');
   var v = parseInt(raw, 10);
-  if (!v || v <= 0) { toast('Введи сумму'); return; }
-  if (v > profile.balance) { toast('Недостаточно баланса'); return; }
-  profile.balance -= v;
-  profile.withdrawn += v;
-  addHist('Вывод: ' + fmt(v));
-  saveProfile(); renderProfile(); renderBalances();
+  if (!v || v <= 0) { toast('Введи сумму к выводу'); return; }
+  if (v > (profile.bonus || 0)) { toast('Недостаточно бонусных баллов для вывода'); return; }
+  var skinSel = document.getElementById('wdSkin');
+  var skin = poolById(skinSel ? skinSel.value : '');
+  if (!skin) { toast('Выбери скин для выставления'); return; }
+  var pattern = document.getElementById('wdPattern').value.trim();
+  if (!pattern) { toast('Укажи паттерн (pattern / float)'); return; }
+  var stSel = document.getElementById('wdSticker').value;
+  var stName = document.getElementById('wdStickerName').value.trim();
+  var sticker = stSel === 'Есть наклейка' ? ('Есть: ' + (stName || 'название не указано')) : 'Нет наклейки';
+  if (!wdShotData) { toast('Прикрепи скриншот того, что выставил'); return; }
+  if (!wdChannel) { toast('Выбери аккаунт: MAX, Telegram или ВКонтакте'); return; }
+  profile.bonus -= v;
+  profile.withdrawnPts = (profile.withdrawnPts || 0) + v;
+  if (!profile.withdrawals) profile.withdrawals = [];
+  var d = new Date();
+  var rec = {
+    id: 'w' + Date.now(),
+    amount: v,
+    skinId: skin.id,
+    skinName: skin.name,
+    pattern: pattern,
+    sticker: sticker,
+    channel: wdChannel,
+    shot: wdShotData,
+    date: fmtDate(d),
+    status: 'На проверке у менеджера'
+  };
+  var lines = [];
+  lines.push('Заявка GOLD2 — вывод голды');
+  lines.push('Игрок: ' + (profile.nickname || 'Игрок'));
+  lines.push('Сумма к выводу: ' + fmtPts(v));
+  lines.push('Скин выставлен на рынок: ' + skin.name + ' · цена в голде: ' + fmtPts(v));
+  lines.push('Паттерн: ' + pattern);
+  lines.push('Наклейка: ' + sticker);
+  lines.push('Скриншот: прикреплён (отправь файл в чат)');
+  lines.push('Канал связи: ' + wdChannel);
+  lines.push('Телефон менеджера: ' + MANAGER_PHONE);
+  lines.push('Дата: ' + fmtDate(d));
+  lines.push('Статус: на проверке у менеджера');
+  rec.text = lines.join('\n');
+  profile.withdrawals.unshift(rec);
+  if (profile.withdrawals.length > 10) profile.withdrawals.length = 10;
+  addHist('Заявка на вывод ' + fmtPts(v) + ' — на проверке у менеджера (' + wdChannel + ')');
+  saveProfile();
+  document.getElementById('wdSummary').textContent = rec.text;
+  var link = document.getElementById('wdGoLink');
+  var direct = channelLink(wdChannel);
+  link.href = direct || channelHome(wdChannel);
+  link.textContent = 'Перейти в ' + wdChannel + ' и отправить заявку';
+  var hint = document.getElementById('wdGoHint');
+  hint.textContent = direct
+    ? ('Откроется чат менеджера в ' + wdChannel + '. Отправь скриншот и текст заявки.')
+    : ('Откроется ' + wdChannel + '. Найди менеджера по номеру ' + MANAGER_PHONE + ', пришли скриншот и текст заявки — после проверки получишь голду.');
+  document.getElementById('wdStep1').classList.add('hidden');
+  document.getElementById('wdStep2').classList.remove('hidden');
   document.getElementById('wdAmount').value = '';
-  toast('Выведено ' + fmt(v) + ' (демо)');
+  document.getElementById('wdPattern').value = '';
+  document.getElementById('wdSticker').value = 'Нет наклейки';
+  document.getElementById('wdStickerName').value = '';
+  document.getElementById('wdShot').value = '';
+  wdShotData = ''; wdChannel = '';
+  var prev = document.getElementById('wdPreview');
+  prev.classList.add('hidden'); prev.removeAttribute('src');
+  var chs = document.querySelectorAll('#wdBackdrop .wd-ch');
+  for (var ci = 0; ci < chs.length; ci++) chs[ci].classList.remove('on');
+  saveProfile(); renderProfile(); renderBalances();
+  toast('Заявка на вывод создана');
+});
+document.getElementById('wdCopy').addEventListener('click', function () {
+  var text = document.getElementById('wdSummary').textContent;
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast('Заявка скопирована'); }, function () { fallback(); toast('Заявка скопирована'); });
+  } else { fallback(); toast('Заявка скопирована'); }
 });
 var PROMO = { SHOPSS: 1000 };
 function showLink(el, href) {
