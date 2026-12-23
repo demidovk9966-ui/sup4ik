@@ -259,6 +259,26 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 .sell-btn{background:#26262f;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px;font-weight:700;white-space:nowrap}
 .hist{display:grid;gap:6px;margin-top:8px}
 .hist div{font-size:12px;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:5px}
+.rar-common{border-color:#6b7280}
+.rar-uncommon{border-color:#22c55e}
+.rar-nameless{border-color:#e879f9}
+.up-stage{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.up-side{flex:1 1 0;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.up-side-cap{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.up-side img{max-width:100%;max-height:56px;object-fit:contain}
+.up-side .art-txt{font-size:15px;font-weight:800;color:var(--gold);padding:10px 0}
+.up-side b{font-size:11px;line-height:1.2;font-weight:700;word-break:break-word}
+.up-side small{font-size:10px;color:var(--gold)}
+.up-wheel-wrap{flex:0 0 132px;width:132px;height:132px;display:grid;place-items:center}
+.up-wheel-wrap canvas{width:132px;height:132px;display:block}
+.topup-req{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;color:var(--text)}
+.hidden{display:none !important}
+.auth-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.auth-row{display:grid;gap:8px;margin-top:8px}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px}
+.auth-vk{background:#0077ff;color:#fff}
+.auth-google{background:#fff;color:#1f1f1f}
+.auth-logout{background:#26262f;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700}
 </style>
 </head>
 <body>
@@ -351,13 +371,22 @@ body{padding-bottom:calc(150px + var(--safe-b))}
   <div class="balance-chip">Баланс: <b id="caseBalance">0 ₽</b></div>
   <div class="profile-card" style="margin-bottom:12px">
     <b>Пополнение баланса</b>
+    <p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Курс: 1 ₽ = 1 ₽ на балансе. Деньги зачисляются только после оплаты переводом или через менеджера — просто так баланс не пополняется.</p>
     <label class="field" for="topupAmount">Сумма, ₽</label>
     <input type="text" id="topupAmount" inputmode="numeric" placeholder="Например, 500" autocomplete="off">
-    <button class="btn" id="topupPayBtn" type="button" style="width:100%;margin-top:8px">Пополнить баланс</button>
+    <label class="field" for="topupMethod">Способ оплаты</label>
+    <select id="topupMethod">
+      <option value="Перевод">Перевод (СБП / по номеру)</option>
+      <option value="Менеджер">Через менеджера</option>
+    </select>
+    <button class="btn" id="topupPayBtn" type="button" style="width:100%;margin-top:8px">Оформить пополнение</button>
+    <div class="topup-req hidden" id="topupReq"></div>
+    <button class="btn ghost hidden" id="topupCopy" type="button" style="width:100%;margin-top:8px">Скопировать заявку</button>
+    <a class="btn ghost hidden" id="topupTg" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:8px;text-align:center">Написать менеджеру</a>
     <label class="field" for="promoCode">Промокод</label>
     <input type="text" id="promoCode" placeholder="Введи промокод" autocomplete="off">
     <button class="btn ghost" id="promoBtn" type="button" style="width:100%;margin-top:8px">Активировать промокод</button>
-    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">Пополнение баланса (демо): сумма зачисляется сразу. Бесплатный бонус — только по промокоду.</p>
+    <p style="color:var(--muted);font-size:11px;margin:10px 0 0">После перевода менеджер подтверждает оплату и зачисляет баланс 1:1. Бесплатный бонус — только по промокоду.</p>
   </div>
   <div class="cases" id="casesList"></div>
   <div class="case-panel hidden" id="casePanel">
@@ -374,13 +403,18 @@ body{padding-bottom:calc(150px + var(--safe-b))}
   <h2 class="sec">Апгрейд скинов</h2>
   <p class="sec-note">Выбери скин (из инвентаря или любой из каталога) и цель подороже. Шанс = цена твоего скина / цена цели. При успехе скин меняется на целевой, при провале — сгорает. Скин из каталога выбирается сразу, без покупки.</p>
   <div class="balance-chip">Баланс: <b id="upgradeBalance">0 ₽</b></div>
+  <div class="up-stage">
+    <div class="up-side" id="upLeft"><span class="up-side-cap">Твой скин</span><div id="upLeftBody"></div></div>
+    <div class="up-wheel-wrap"><canvas id="upWheel" width="396" height="396" aria-label="Колесо шанса"></canvas></div>
+    <div class="up-side" id="upRight"><span class="up-side-cap">Хочешь получить</span><div id="upRightBody"></div></div>
+  </div>
   <div class="upgrade-card">
-    <label class="field" for="upSource">Твой скин</label>
+    <label class="field" for="upSource">Твой скин (слева)</label>
     <select id="upSource"></select>
-    <label class="field" for="upTarget">Во что апгрейдим</label>
+    <label class="field" for="upTarget">Целевой скин (справа)</label>
     <select id="upTarget"></select>
     <div class="up-chance" id="upChance">Шанс: —</div>
-    <button class="btn" id="upBtn" type="button" style="width:100%">Апгрейд</button>
+    <button class="btn" id="upBtn" type="button" style="width:100%">Крутить апгрейд</button>
     <div class="up-result" id="upResult"></div>
   </div>
 </div>
@@ -403,8 +437,12 @@ body{padding-bottom:calc(150px + var(--safe-b))}
 
 <div class="wrap tabpage hidden" id="tab-profile">
   <h2 class="sec">Профиль</h2>
+  <div class="profile-card" id="authCard">
+    <b>Вход в профиль</b>
+    <div id="authBox"></div>
+  </div>
   <div class="profile-card">
-    <div class="prof-head"><div class="avatar" id="profAvatar">И</div><div><b id="profName">Игрок</b><small>Демо-профиль · данные только в этом браузере</small></div></div>
+    <div class="prof-head"><div class="avatar" id="profAvatar">И</div><div><b id="profName">Игрок</b><small id="profSub">Демо-профиль · данные только в этом браузере</small></div></div>
     <div class="stats-grid">
       <div class="stat"><b id="stBalance">0 ₽</b>баланс</div>
       <div class="stat"><b id="stWithdrawn">0 ₽</b>выведено</div>
@@ -926,7 +964,41 @@ var POOL = [
   { id: 'm4-renegade', name: 'M4A1 «Renegade»', rar: 'Rare', price: 640, art: 'M4A1' },
   { id: 'karambit-gold', name: 'Karambit «Gold»', rar: 'Legendary', price: 2500, art: 'Karambit' },
   { id: 'm9-glass', name: 'M9 Bayonet «Dragon Glass»', rar: 'Legendary', price: 2900, art: 'M9' },
-  { id: 'butterfly-arcane', name: 'Butterfly «Arcane Surge»', rar: 'Arcane', price: 7500, art: 'Butterfly' }
+  { id: 'butterfly-arcane', name: 'Butterfly «Arcane Surge»', rar: 'Arcane', price: 7500, art: 'Butterfly' },
+  { id: 'graffiti-ace', name: 'Граффити «Ace»', rar: 'Epic', price: 340, art: 'Graffiti' },
+  { id: 'graffiti-angel', name: 'Граффити «Angel»', rar: 'Legendary', price: 1200, art: 'Graffiti' },
+  { id: 'graffiti-ban', name: 'Граффити «Ban»', rar: 'Epic', price: 290, art: 'Graffiti' },
+  { id: 'graffiti-zombies', name: 'Граффити «Beware of Zombies»', rar: 'Epic', price: 260, art: 'Graffiti' },
+  { id: 'graffiti-bite', name: 'Граффити «Bite»', rar: 'Arcane', price: 2400, art: 'Graffiti' },
+  { id: 'graffiti-dobycha', name: 'Граффити «Добыча»', rar: 'Rare', price: 120, art: 'Graffiti' },
+  { id: 'graffiti-capybara', name: 'Граффити «Капибара»', rar: 'Rare', price: 150, art: 'Graffiti' },
+  { id: 'graffiti-rampage', name: 'Граффити «Rampage»', rar: 'Epic', price: 220, art: 'Graffiti' },
+  { id: 'graffiti-ammo', name: 'Граффити «Ammo Stocking»', rar: 'Epic', price: 310, art: 'Graffiti' },
+  { id: 'sticker-dobycha', name: 'Наклейка «Добыча»', rar: 'Rare', price: 90, art: 'Sticker' },
+  { id: 'sticker-capybara', name: 'Наклейка «Капибара»', rar: 'Rare', price: 110, art: 'Sticker' },
+  { id: 'sticker-gunrun', name: 'Наклейка «Gun Run»', rar: 'Rare', price: 80, art: 'Sticker' },
+  { id: 'sticker-doubletrouble', name: 'Наклейка «Double Trouble»', rar: 'Epic', price: 190, art: 'Sticker' },
+  { id: 'sticker-bezspeshki', name: 'Наклейка «Без спешки»', rar: 'Rare', price: 70, art: 'Sticker' },
+  { id: 'gloves-autumn', name: 'Перчатки «Autumn»', rar: 'Arcane', price: 3200, art: 'Gloves' },
+  { id: 'gloves-phoenix', name: 'Перчатки «Phoenix Risen»', rar: 'Arcane', price: 3600, art: 'Gloves' },
+  { id: 'gloves-livingflame', name: 'Перчатки «Living Flame»', rar: 'Arcane', price: 3900, art: 'Gloves' },
+  { id: 'gloves-retrowave', name: 'Перчатки «Retro Wave»', rar: 'Arcane', price: 3400, art: 'Gloves' },
+  { id: 'gloves-geometric', name: 'Перчатки «Geometric»', rar: 'Arcane', price: 2800, art: 'Gloves' },
+  { id: 'gloves-steamrider', name: 'Перчатки «Steam Rider»', rar: 'Arcane', price: 2500, art: 'Gloves' },
+  { id: 'gloves-hanami', name: 'Перчатки «Hanami»', rar: 'Arcane', price: 1100, art: 'Gloves' },
+  { id: 'gloves-tanhide', name: 'Перчатки «Tan Hide»', rar: 'Arcane', price: 1250, art: 'Gloves' },
+  { id: 'gloves-camo', name: 'Перчатки «Camo»', rar: 'Arcane', price: 1190, art: 'Gloves' },
+  { id: 'charm-ochpochmak', name: 'Брелок «Ochpochmak»', rar: 'Nameless', price: 5200, art: 'Charm' },
+  { id: 'charm-capybara', name: 'Брелок «Капибара»', rar: 'Epic', price: 260, art: 'Charm' },
+  { id: 'charm-awm', name: 'Брелок «AWM»', rar: 'Rare', price: 140, art: 'Charm' },
+  { id: 'charm-c4', name: 'Брелок «C4»', rar: 'Rare', price: 110, art: 'Charm' },
+  { id: 'charm-grenade', name: 'Брелок «Граната»', rar: 'Uncommon', price: 90, art: 'Charm' },
+  { id: 'agent-lincoln', name: 'Агент «Линкольн»', rar: 'Mythic', price: 6500, art: 'Агент' },
+  { id: 'agent-warden', name: 'Агент «Уорден»', rar: 'Legendary', price: 4200, art: 'Агент' },
+  { id: 'agent-hammer', name: 'Агент «Хаммер»', rar: 'Legendary', price: 3900, art: 'Агент' },
+  { id: 'agent-reis', name: 'Агент «Рейс»', rar: 'Epic', price: 2800, art: 'Агент' },
+  { id: 'agent-adam', name: 'Агент «Адам»', rar: 'Epic', price: 2500, art: 'Агент' },
+  { id: 'agent-marco', name: 'Агент «Марко»', rar: 'Epic', price: 2300, art: 'Агент' }
 ];
 function poolById(id) { for (var i = 0; i < POOL.length; i++) if (POOL[i].id === id) return POOL[i]; return null; }
 function skinArt(s) {
@@ -939,7 +1011,9 @@ var CASES = [
   { id: 'sunstrike', name: 'Sunstrike', price: 690, items: ['m4-serpent', 'm4-contour', 'm4-raider', 'spas-hammer', 'berettas-marco', 'karambit-gold'] },
   { id: 'syndicate', name: 'Syndicate', price: 890, items: ['m4-tempest', 'm4-raider', 'spas-hammer', 'berettas-marco', 'm4-mermaid', 'm9-glass'] },
   { id: 'dragon', name: 'Dragon Rise', price: 1190, items: ['m4-king', 'm4-immortal', 'm4-mermaid', 'm9-glass', 'butterfly-arcane'] },
-  { id: 'division', name: 'Division', price: 790, items: ['m4-renegade', 'm4-contour', 'ump-prof', 'berettas-marco', 'm4-serpent'] }
+  { id: 'division', name: 'Division', price: 790, items: ['m4-renegade', 'm4-contour', 'ump-prof', 'berettas-marco', 'm4-serpent'] },
+  { id: 'accessories', name: 'Граффити и аксессуары', price: 390, items: ['graffiti-dobycha', 'graffiti-capybara', 'graffiti-ace', 'graffiti-ban', 'sticker-dobycha', 'sticker-capybara', 'sticker-gunrun', 'charm-capybara', 'charm-c4', 'charm-grenade'] },
+  { id: 'agents', name: 'Агенты (Division)', price: 1490, items: ['agent-marco', 'agent-adam', 'agent-reis', 'agent-warden', 'agent-hammer'] }
 ];
 function caseById(id) { for (var i = 0; i < CASES.length; i++) if (CASES[i].id === id) return CASES[i]; return null; }
 function pickWeighted(ids) {
@@ -957,7 +1031,7 @@ function pickWeighted(ids) {
 var PROF_KEY = 's2gold_profile';
 var PROF_VER = 2;
 function defaultProfile() {
-  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [] };
+  return { econV: PROF_VER, nickname: 'Игрок', balance: 0, withdrawn: 0, upgradeProfit: 0, casesOpened: 0, inventory: [], history: [], joined: [], promos: [], myGiveaways: [], topupReq: '', auth: null };
 }
 var profile = defaultProfile();
 var savedProfile = null;
@@ -1092,6 +1166,52 @@ function renderUpgrade() {
   if (prevTgt) tgt.value = prevTgt;
   updateChance();
 }
+var upSpin = { busy: false, angle: 0 };
+function upChancePct(item, target) {
+  if (!item || !target || target.price <= 0) return 0;
+  return Math.min(99, Math.max(1, Math.floor(item.price / target.price * 100)));
+}
+function upSideHtml(s) {
+  if (!s) return '<span class="art-txt">—</span>';
+  var top = s.img ? '<img src="' + s.img + '" alt="">' : '';
+  return top + '<b>' + s.name + '</b><small>' + fmt(s.price) + '</small>';
+}
+function drawUpWheel(angleDeg, pct) {
+  var c = document.getElementById('upWheel');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var W = c.width, cx = W / 2, cy = W / 2, R = W / 2 - 14;
+  ctx.clearRect(0, 0, W, W);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#101015'; ctx.fill();
+  if (pct > 0) {
+    var end = -Math.PI / 2 + (pct / 100) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, -Math.PI / 2, end); ctx.closePath();
+    ctx.fillStyle = '#1f9d57'; ctx.fill();
+    ctx.strokeStyle = '#3ddc84'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = '#2a2a33'; ctx.lineWidth = 10; ctx.stroke();
+  for (var i = 0; i < 60; i += 5) {
+    var a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (R - 22), cy + Math.sin(a) * (R - 22));
+    ctx.lineTo(cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12));
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.46, 0, Math.PI * 2); ctx.fillStyle = '#0b0b10'; ctx.fill();
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f5c542'; ctx.font = 'bold 62px Segoe UI, Arial';
+  ctx.fillText(pct > 0 ? pct + '%' : '—', cx, cy - 8);
+  ctx.fillStyle = '#9b9ba6'; ctx.font = 'bold 20px Segoe UI, Arial';
+  ctx.fillText('ШАНС', cx, cy + 40);
+  var aRad = (angleDeg - 90) * Math.PI / 180;
+  var x0 = cx + Math.cos(aRad) * R * 0.5, y0 = cy + Math.sin(aRad) * R * 0.5;
+  var x1 = cx + Math.cos(aRad) * R * 0.9, y1 = cy + Math.sin(aRad) * R * 0.9;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+  ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x1, y1, 13, 0, Math.PI * 2); ctx.fillStyle = '#ffd36b'; ctx.fill();
+  ctx.strokeStyle = '#7a3a00'; ctx.lineWidth = 3; ctx.stroke();
+}
 function updateChance() {
   var src = document.getElementById('upSource');
   var tgt = document.getElementById('upTarget');
@@ -1099,11 +1219,21 @@ function updateChance() {
   if (!src || !tgt || !out) return;
   var itemSkin = upgradeSourceSkin();
   var targetSkin = poolById(tgt.value);
-  if (!itemSkin || !targetSkin) { out.textContent = 'Шанс: —'; return; }
-  var chance = Math.min(99, Math.max(1, Math.floor(itemSkin.price / targetSkin.price * 100)));
+  var left = document.getElementById('upLeftBody');
+  var right = document.getElementById('upRightBody');
+  if (left) left.innerHTML = upSideHtml(itemSkin);
+  if (right) right.innerHTML = upSideHtml(targetSkin);
+  if (!itemSkin || !targetSkin) {
+    out.textContent = 'Шанс: —';
+    if (!upSpin.busy) { upSpin.angle = 0; drawUpWheel(0, 0); }
+    return;
+  }
+  var chance = upChancePct(itemSkin, targetSkin);
   out.textContent = 'Шанс успеха: ' + chance + '% (' + fmt(itemSkin.price) + ' → ' + fmt(targetSkin.price) + ')';
+  if (!upSpin.busy) { upSpin.angle = 0; drawUpWheel(0, chance); }
 }
 function doUpgrade() {
+  if (upSpin.busy) return;
   var src = document.getElementById('upSource');
   var tgt = document.getElementById('upTarget');
   var val = src.value || '';
@@ -1112,32 +1242,59 @@ function doUpgrade() {
   var item = upgradeSourceSkin();
   var target = poolById(tgt.value);
   var res = document.getElementById('upResult');
+  var btn = document.getElementById('upBtn');
   if (!item || !target) { toast('Выбери скин и цель'); return; }
   if (target.price <= item.price) { toast('Цель должна стоить дороже'); return; }
-  var chance = Math.min(99, Math.max(1, Math.floor(item.price / target.price * 100)));
+  var chance = upChancePct(item, target);
   var ok = Math.random() * 100 < chance;
-  if (ok) {
-    if (!fromPool) profile.inventory.splice(idx, 1);
-    profile.inventory.push(target.id);
-    var profit = target.price - item.price;
-    profile.upgradeProfit += profit;
-    addHist('Апгрейд: ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')');
-    res.textContent = 'Успех! ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')';
-    res.style.color = 'var(--ok)';
-    toast('Апгрейд успешен!');
-  } else {
-    if (!fromPool) {
-      profile.inventory.splice(idx, 1);
-      profile.upgradeProfit -= item.price;
-      addHist('Апгрейд провален: ' + item.name + ' (-' + fmt(item.price) + ')');
-      res.textContent = 'Не повезло — ' + item.name + ' сгорел.';
+  var greenDeg = chance * 3.6;
+  var desired;
+  if (ok) desired = 4 + Math.random() * Math.max(1, greenDeg - 8);
+  else desired = greenDeg + 6 + Math.random() * Math.max(1, 354 - greenDeg);
+  var start = upSpin.angle;
+  var delta = ((desired - start) % 360 + 360) % 360;
+  var finalAngle = start + 360 * 5 + delta;
+  upSpin.busy = true;
+  if (btn) btn.disabled = true;
+  res.textContent = 'Крутим колесо...';
+  res.style.color = 'var(--muted)';
+  var t0 = null;
+  var dur = 2800;
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur);
+    var e = 1 - Math.pow(1 - p, 3);
+    drawUpWheel(start + (finalAngle - start) * e, chance);
+    if (p < 1) { requestAnimationFrame(frame); return; }
+    upSpin.angle = finalAngle % 360;
+    upSpin.busy = false;
+    if (btn) btn.disabled = false;
+    if (ok) {
+      if (!fromPool) profile.inventory.splice(idx, 1);
+      profile.inventory.push(target.id);
+      var profit = target.price - item.price;
+      profile.upgradeProfit += profit;
+      addHist('Апгрейд: ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')');
+      saveProfile();
+      res.textContent = '🎉 Стрелка в зелёном — успех! ' + item.name + ' → ' + target.name + ' (+' + fmt(profit) + ')';
+      res.style.color = 'var(--ok)';
+      toast('Апгрейд успешен!');
     } else {
-      res.textContent = 'Не повезло — ' + item.name + ' не выпал (бесплатный скин из каталога не сгорел).';
+      if (!fromPool) {
+        profile.inventory.splice(idx, 1);
+        profile.upgradeProfit -= item.price;
+        addHist('Апгрейд провален: ' + item.name + ' (-' + fmt(item.price) + ')');
+        saveProfile();
+        res.textContent = 'Стрелка в чёрном — не повезло: ' + item.name + ' сгорел.';
+      } else {
+        res.textContent = 'Стрелка в чёрном — не повезло: ' + item.name + ' не выпал (скин из каталога не сгорел).';
+      }
+      res.style.color = '#ff6b6b';
+      toast('Апгрейд не удался');
     }
-    res.style.color = '#ff6b6b';
-    toast('Апгрейд не удался');
+    renderUpgrade(); renderProfile(); renderBalances();
   }
-  saveProfile(); renderUpgrade(); renderProfile(); renderBalances();
+  requestAnimationFrame(frame);
 }
 
 var GIVEAWAYS = [
@@ -1205,11 +1362,48 @@ document.getElementById('gwCreate').addEventListener('click', function () {
   toast('Розыгрыш создан!');
 });
 
+var AUTH_PROVIDERS = { vk: 'ВКонтакте', google: 'Google' };
+function renderAuth() {
+  var box = document.getElementById('authBox');
+  if (!box) return;
+  if (profile.auth && profile.auth.provider) {
+    box.innerHTML = '<div class="auth-status"><span>Вы вошли через <b>' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + '</b></span><button type="button" class="auth-logout" id="authLogout">Выйти</button></div>' +
+      '<p style="color:var(--muted);font-size:11px;margin:8px 0 0">Локальный вход на этом устройстве. Настоящая авторизация ВК/Google подключается после настройки OAuth-приложения и сервера.</p>';
+    document.getElementById('authLogout').addEventListener('click', function () {
+      profile.auth = null;
+      addHist('Выход из профиля');
+      saveProfile(); renderProfile(); renderAuth();
+      toast('Вы вышли из профиля');
+    });
+    return;
+  }
+  box.innerHTML = '<p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Войди через ВК или Google, чтобы сохранить ник в профиле. Сейчас это локальный вход (демо) — данные хранятся в этом браузере.</p>' +
+    '<label class="field" for="authNick">Имя или ник для профиля</label>' +
+    '<input type="text" id="authNick" placeholder="Например, Кирилл" autocomplete="off" maxlength="24">' +
+    '<div class="auth-row">' +
+      '<button type="button" class="auth-btn auth-vk" id="loginVk">Войти через ВКонтакте</button>' +
+      '<button type="button" class="auth-btn auth-google" id="loginGoogle">Войти через Google</button>' +
+    '</div>';
+  function doLogin(provider) {
+    var input = document.getElementById('authNick');
+    var name = (input && input.value.trim()) || (provider === 'vk' ? 'Игрок ВК' : 'Игрок Google');
+    profile.nickname = name.slice(0, 24);
+    profile.auth = { provider: provider, name: profile.nickname };
+    addHist('Вход через ' + (AUTH_PROVIDERS[provider] || provider) + ' (' + profile.nickname + ')');
+    saveProfile(); renderProfile(); renderAuth();
+    toast('Вы вошли через ' + (AUTH_PROVIDERS[provider] || provider) + ' (демо)');
+  }
+  document.getElementById('loginVk').addEventListener('click', function () { doLogin('vk'); });
+  document.getElementById('loginGoogle').addEventListener('click', function () { doLogin('google'); });
+}
 function renderProfile() {
   var av = document.getElementById('profAvatar');
   if (!av) return;
+  renderAuth();
   av.textContent = (profile.nickname || 'И').charAt(0).toUpperCase();
   document.getElementById('profName').textContent = profile.nickname || 'Игрок';
+  var sub = document.getElementById('profSub');
+  if (sub) sub.textContent = profile.auth ? ('Вход через ' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + ' · данные в этом браузере') : 'Демо-профиль · данные только в этом браузере';
   document.getElementById('stBalance').textContent = fmt(profile.balance);
   document.getElementById('stWithdrawn').textContent = fmt(profile.withdrawn);
   document.getElementById('stUpgrade').textContent = fmt(profile.upgradeProfit);
@@ -1255,18 +1449,58 @@ document.getElementById('wdBtn').addEventListener('click', function () {
   toast('Выведено ' + fmt(v) + ' (демо)');
 });
 var PROMO = { SHOPSS: 1000 };
-function topupBalance(v) {
-  profile.balance += v;
-  addHist('Пополнение баланса +' + fmt(v));
-  saveProfile(); renderProfile(); renderBalances();
-  toast('Баланс пополнен на ' + fmt(v));
+function refreshTopupReq() {
+  var req = document.getElementById('topupReq');
+  var copy = document.getElementById('topupCopy');
+  var tg = document.getElementById('topupTg');
+  if (!req || !copy || !tg) return;
+  if (profile.topupReq) {
+    req.textContent = profile.topupReq;
+    req.classList.remove('hidden');
+    copy.classList.remove('hidden');
+    if (MANAGER_TELEGRAM) { tg.href = 'https://t.me/' + MANAGER_TELEGRAM; tg.classList.remove('hidden'); }
+    else { tg.classList.add('hidden'); }
+  } else {
+    req.classList.add('hidden');
+    copy.classList.add('hidden');
+    tg.classList.add('hidden');
+  }
 }
 document.getElementById('topupPayBtn').addEventListener('click', function () {
   var raw = String(document.getElementById('topupAmount').value).replace(/[^0-9]/g, '');
   var v = parseInt(raw, 10);
   if (!v || v <= 0) { toast('Введи сумму пополнения'); return; }
+  if (v > 1000000) { toast('Слишком большая сумма — согласуй с менеджером'); return; }
+  var methodEl = document.getElementById('topupMethod');
+  var method = methodEl ? methodEl.value : 'Перевод';
+  var lines = [];
+  lines.push('Заявка GOLD2 — пополнение баланса');
+  lines.push('Игрок: ' + (profile.nickname || 'Игрок') + (profile.auth ? ' (' + (AUTH_PROVIDERS[profile.auth.provider] || profile.auth.provider) + ')' : ''));
+  lines.push('Сумма: ' + fmt(v) + ' · курс 1 ₽ = 1 ₽ на балансе');
+  lines.push('Способ оплаты: ' + (method === 'Перевод' ? 'перевод (СБП / по номеру телефона)' : 'через менеджера'));
+  if (method === 'Перевод') lines.push('Реквизиты: тел. ' + PAY_PHONE + ' · СБП: ' + PAY_SBP + ' · Получатель: ' + PAY_NAME);
+  else lines.push('Менеджер согласует перевод и подтвердит оплату.');
+  lines.push('Баланс зачисляется только после подтверждения оплаты менеджером.');
+  lines.push('Время: ' + new Date().toLocaleString('ru-RU'));
+  profile.topupReq = lines.join('\n');
+  addHist('Заявка на пополнение ' + fmt(v) + ' (' + method + ') — ожидает оплаты');
+  saveProfile();
   document.getElementById('topupAmount').value = '';
-  topupBalance(v);
+  refreshTopupReq();
+  toast('Заявка создана: оплати переводом или через менеджера');
+});
+document.getElementById('topupCopy').addEventListener('click', function () {
+  var text = profile.topupReq || '';
+  if (!text) return;
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast('Заявка скопирована'); }, function () { fallback(); toast('Заявка скопирована'); });
+  } else { fallback(); toast('Заявка скопирована'); }
 });
 document.getElementById('promoBtn').addEventListener('click', function () {
   var code = String(document.getElementById('promoCode').value).trim().toLowerCase();
@@ -1314,7 +1548,7 @@ if (tb) {
 }
 
 renderGrid(); renderBar(); renderSkins(); drawWheel(); renderReviews(); startSnow();
-gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances();
+gwPrizeOptions(); renderCases(); renderUpgrade(); renderGiveaways(); renderProfile(); renderBalances(); refreshTopupReq();
 var spinBtn = document.getElementById('spinBtn');
 if (spinBtn) spinBtn.addEventListener('click', spinWheel);
 var addReviewBtn = document.getElementById('addReview');
